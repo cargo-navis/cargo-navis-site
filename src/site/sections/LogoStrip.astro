@@ -11,13 +11,20 @@ interface Props {
 const { logos } = getCopy(Astro.url);
 const { label = false, size = 'md', class: klass } = Astro.props;
 const loop = [...logos, ...logos, ...logos, ...logos];
+// Keep the scroll speed fixed however many (and how big) the logos are: 36s was tuned for 5 logos at scale 1, so the
+// duration grows with one set's width (desktop box width + gap, in px, mirrored by the classes below).
+const [boxW, gap] = size === 'lg' ? [176, 80] : [128, 64];
+const setWidth = logos.reduce((w, l) => w + boxW * (l.scale ?? 1) + gap, 0);
+const duration = (36 * setWidth) / (5 * (boxW + gap));
 ---
 
 <section class:list={['py-12', klass]}>
   <div class="mx-auto max-w-[1200px] px-6">
     {label && <p class="mb-6 text-center text-[13.5px] font-medium text-muted-foreground">{label}</p>}
     <div class="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-      <div class:list={['marquee-track items-center', size === 'lg' ? 'gap-20 max-sm:gap-8' : 'gap-16 max-sm:gap-8']}>
+      <div class:list={['marquee-track items-center', size === 'lg' ? 'gap-20 max-sm:gap-8' : 'gap-16 max-sm:gap-8']}
+        style={`animation-duration: ${duration.toFixed(1)}s`}
+      >
         {
           /* Only the first set carries alt text; the three repeats exist for the scroll loop. */
           loop.map((l, i) => (
@@ -25,11 +32,14 @@ const loop = [...logos, ...logos, ...logos, ...logos];
               src={l.src}
               alt={i < logos.length ? l.alt : ''}
               aria-hidden={i < logos.length ? undefined : 'true'}
+              style={l.scale ? `--logo-scale: ${l.scale}` : undefined}
               class:list={[
                 // Grey by default; the hovered logo gets its own colours back.
                 'flex-none object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0',
-                // Phones: logos as big as on desktop, closer together (gap above).
-                size === 'lg' ? 'h-14 w-44 max-sm:h-16 max-sm:w-44' : 'h-10 w-32 max-sm:h-12 max-sm:w-36',
+                // Phones: logos as big as on desktop, closer together (gap above). Box × the logo's `scale`.
+                size === 'lg'
+                  ? 'h-[calc(3.5rem*var(--logo-scale,1))] w-[calc(11rem*var(--logo-scale,1))] max-sm:h-[calc(4rem*var(--logo-scale,1))]'
+                  : 'h-[calc(2.5rem*var(--logo-scale,1))] w-[calc(8rem*var(--logo-scale,1))] max-sm:h-[calc(3rem*var(--logo-scale,1))] max-sm:w-[calc(9rem*var(--logo-scale,1))]',
               ]}
             />
           ))

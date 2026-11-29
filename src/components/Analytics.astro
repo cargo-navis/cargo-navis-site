@@ -32,7 +32,7 @@
       import('posthog-js/dist/web-vitals'),
     ]).then(([{ default: posthog }, { AnalyticsExtensions }]) => {
       posthog.init(KEY, {
-        // Proxied through our domain (vercel.json rewrites), so ad blockers don't drop it.
+        // Proxied through our domain (posthogProxy routes in astro.config.mjs), so ad blockers don't drop it.
         api_host: '/cn-relay',
         ui_host: 'https://eu.posthog.com',
         defaults: '2025-11-30',

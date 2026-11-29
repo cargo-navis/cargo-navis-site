@@ -7,6 +7,8 @@ import sokol from '../assets/logos/transporti-sokol.webp';
 import vukelja from '../assets/logos/vukelja-transporti.webp';
 import animago from '../assets/logos/animago.webp';
 import lust from '../assets/logos/lust-transporti.webp';
+import samec from '../assets/logos/samec-transporti.webp';
+import cavelj from '../assets/logos/auto-cavelj.webp';
 
 // Demo booking page and section anchors on the home page (absolute, so they also work from /demo).
 export const DEMO_HREF: string = '/demo';
@@ -163,12 +165,15 @@ export const stats = [
   { value: '500+', label: 'vozila' },
 ];
 
-export const logos: { src: ImageMetadata; alt: string }[] = [
-  { src: garic, alt: 'Garić' },
+// `scale` grows that logo's box (default 1), for logos that look small next to the others.
+export const logos: { src: ImageMetadata; alt: string; scale?: number }[] = [
+  { src: garic, alt: 'Garić', scale: 1.3 },
   { src: sokol, alt: 'Transporti Sokol' },
-  { src: vukelja, alt: 'Vukelja Transporti' },
-  { src: animago, alt: 'Animago' },
+  { src: vukelja, alt: 'Vukelja Transporti', scale: 1.25 },
+  { src: animago, alt: 'Animago', scale: 1.25 },
   { src: lust, alt: 'Lust Transporti' },
+  { src: samec, alt: 'Šamec Transporti' },
+  { src: cavelj, alt: 'Auto Čavelj', scale: 1.2 },
 ];
 
 // Customer quotes stay as given (their words, not ours). `highlight` = a verbatim excerpt of the quote, for variants
