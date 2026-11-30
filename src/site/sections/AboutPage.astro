@@ -1,0 +1,65 @@
+---
+// O nama / About us page body (pages/about.astro, pages/en/about.astro). Same frame as the privacy policy: site nav and
+// footer, a frame-coloured header, prose in .legal-prose (styles/global.css). Text from `about` in copy.ts / copy.en.ts,
+// which pages/about.md.ts also renders as Markdown.
+import SiteNav from './SiteNav.astro';
+import SiteFooter from './SiteFooter.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { getCopy } from '../locale';
+
+const { about, ui, DEMO_HREF, EMAIL } = getCopy(Astro.url);
+---
+
+<div class="border-b border-frame-border bg-frame">
+  <SiteNav />
+  <header class="mx-auto max-w-[1200px] px-6 pt-12 pb-14">
+    <p class="mb-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-petrol">
+      <Icon name="building" size={16} />
+      {about.eyebrow}
+    </p>
+    <h1 class="max-w-[20ch] text-[clamp(2.25rem,1.6rem+2.8vw,3.75rem)] leading-[1.05]">{about.title}</h1>
+    <p class="mt-5 max-w-[46rem] text-[17px] text-muted-foreground">{about.intro}</p>
+  </header>
+</div>
+
+<main class="mx-auto max-w-[1200px] px-6 py-16">
+  <article class="legal-prose">
+    {
+      about.sections.map((s) => (
+        <>
+          <h2>{s.title}</h2>
+          {s.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </>
+      ))
+    }
+    <h2>{about.company.title}</h2>
+    <dl class="grid gap-x-8 gap-y-2 sm:grid-cols-[max-content_1fr]">
+      {
+        about.company.rows.map((r) => (
+          <>
+            <dt class="font-semibold text-foreground">{r.label}</dt>
+            <dd>
+              {r.value === EMAIL ? (
+                <a href={`mailto:${EMAIL}`} class="font-medium text-petrol underline-offset-4 hover:underline">
+                  {EMAIL}
+                </a>
+              ) : (
+                r.value
+              )}
+            </dd>
+          </>
+        ))
+      }
+    </dl>
+  </article>
+
+  <div class="mt-14 flex max-w-[46rem] flex-wrap gap-3">
+    <Button href={DEMO_HREF}>{about.links.demo}</Button>
+    <Button href={ui.footer.privacyHref} variant="outline">{about.links.privacy}</Button>
+  </div>
+</main>
+
+<SiteFooter />

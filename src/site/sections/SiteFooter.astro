@@ -30,6 +30,7 @@ const link = dark ? 'text-white/80 hover:text-white' : 'text-foreground/75 hover
     </div>
     <div class="flex flex-col gap-2.5 text-[14.5px]">
       <span class:list={['mb-1 text-[13px] font-semibold', muted]}>{ui.footer.contact}</span>
+      <a href={ui.footer.aboutHref} class={link}>{ui.footer.about}</a>
       <a href={`mailto:${EMAIL}`} class={link}>{EMAIL}</a>
       <span class={muted}>{footer.address.map((l) => <>{l}<br /></>)}</span>
     </div>

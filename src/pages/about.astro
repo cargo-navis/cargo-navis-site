@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AboutPage from '../site/sections/AboutPage.astro';
+import { ABOUT_PATH } from '../consts';
+import { getCopy } from '../site/locale';
+import { aboutJsonLd } from '../site/jsonld';
+
+const { about } = getCopy(Astro.url);
+---
+
+<Layout
+  path={ABOUT_PATH}
+  title={about.metaTitle}
+  description={about.metaDescription}
+  jsonLd={aboutJsonLd(Astro.url)}
+  markdownHref="/about.md"
+>
+  <AboutPage />
+</Layout>

@@ -1,7 +1,7 @@
 // Site copy (Croatian; English twin in copy.en.ts). Informal „ti” (as the app, decided 2026-11-21), app
 // words: nalog, utovar / istovar, ruta, podvozar, Aplikacija za vozače. Dates 7.11. / 7.11.2026. Sentence case.
 import type { ImageMetadata } from 'astro';
-import { SITE } from '../consts';
+import { LEGAL, SITE } from '../consts';
 import garic from '../assets/logos/garic.webp';
 import sokol from '../assets/logos/transporti-sokol.webp';
 import vukelja from '../assets/logos/vukelja-transporti.webp';
@@ -244,6 +244,8 @@ export const ui = {
     demo: 'Dogovori demo',
     privacy: 'Politika privatnosti',
     privacyHref: '/privacy-policy',
+    about: 'O nama',
+    aboutHref: '/about',
     rights: 'Sva prava pridržana.',
   },
   legal: {
@@ -332,4 +334,55 @@ export const faq = {
       a: 'Da. Uz vlastita vozila na istom mjestu vodiš i agencijske naloge: s podvozarom, njegovom cijenom i tvojom maržom.',
     },
   ],
+};
+
+/** O nama (pages/about.astro, and its Markdown twin pages/about.md.ts). Facts only from elsewhere on the site. */
+export const about = {
+  metaTitle: 'O nama - Cargo Navis',
+  metaDescription:
+    'Cargo Navis d.o.o. iz Zagreba razvija softver za prijevoznike: nalozi, vozila, vozači i fakture na jednom mjestu.',
+  eyebrow: 'O nama',
+  title: 'Radimo softver za prijevoznike.',
+  intro: `Cargo Navis je TMS, sustav za upravljanje prijevozom, za prijevoznike i špeditere u cestovnom prijevozu. Razvija ga i vodi ${LEGAL.companyName}, tvrtka sa sjedištem u Zagrebu.`,
+  sections: [
+    {
+      title: 'Što radimo',
+      paragraphs: [
+        'Cargo Navis na jedno mjesto stavlja naloge, vozila, vozače i fakture prijevozničke tvrtke. Dispečer napravi nalog iz PDF-a ili emaila za minutu, na jednom ekranu vidi rutu svakog vozila i zna koji su nalozi fakturirani, plaćeni ili kasne s plaćanjem.',
+        'Vozači koriste aplikaciju za vozače koja radi u pregledniku na svakom mobitelu, bez instalacije iz trgovine aplikacija. Potvrđuju utovar i istovar, dodaju CMR ili fotografiju, a u uredu to odmah vidiš na nalogu.',
+      ],
+    },
+    {
+      title: 'S kim radimo',
+      paragraphs: [
+        `S prijevoznicima od nekoliko kamiona naviše: s onima koji voze vlastitom flotom, sa špediterima koji agencijske naloge daju podvozarima i s onima koji rade oboje. Cargo Navis koriste, među ostalima, ${logos.map((l) => l.alt).join(', ')}.`,
+        `Dosad na platformi: ${stats.map((s) => `${s.value} ${s.label}`).join(', ')}.`,
+      ],
+    },
+    {
+      title: 'Kako radimo',
+      paragraphs: [
+        'Počinjemo demom od 30 minuta u kojem prođemo tvoj tipičan dan. Račun otvaramo odmah, a podatke iz Excela ili programa koji sada koristiš prebacimo do sljedećeg dana.',
+        'Podaci aplikacije pohranjeni su na serverima na tlu Europske unije. Kako postupamo s osobnim podacima, opisano je u politici privatnosti.',
+      ],
+    },
+  ],
+  company: {
+    title: 'Podaci o tvrtki',
+    rows: [
+      { label: 'Tvrtka', value: LEGAL.companyName },
+      { label: 'Sjedište', value: `${LEGAL.addressLines[0]}, ${LEGAL.addressLines[1]}, Hrvatska` },
+      { label: 'OIB', value: LEGAL.oib },
+      { label: 'Email', value: SITE.contactEmail },
+    ],
+  },
+  links: { demo: 'Dogovori demo', privacy: 'Politika privatnosti', home: 'Početna' },
+};
+
+/** 404 page (pages/404.astro ships both languages; pages/404.md.ts is its Markdown twin for agents). */
+export const notFound = {
+  heading: 'Stranica nije pronađena',
+  text: 'Stranica koju tražiš ne postoji ili je premještena. Vrati se na početnu ili dogovori demo.',
+  home: 'Natrag na početnu',
+  demo: 'Dogovori demo',
 };
