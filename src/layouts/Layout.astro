@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { SITE, META, LEGAL, OG_IMAGE, ORG_ID } from '../consts';
+import { SITE, META, OG_IMAGE } from '../consts';
+import { organizationJsonLd } from '../site/jsonld';
 import { getLocale, stripLocale } from '../i18n/utils';
 import { defaultLocale, locales } from '../i18n/ui';
 import Analytics from '../components/Analytics.astro';
@@ -18,11 +19,21 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD objects for this page (the Organization one is always emitted). */
   jsonLd?: Record<string, unknown>[];
+  /** Path of the page's Markdown twin (a .md.ts route in src/pages), advertised to agents as <link rel="alternate">. */
+  markdownHref?: string;
 }
 
 const locale = getLocale(Astro.url);
 const meta = META[locale];
-const { title = meta.title, description = meta.description, path, ogImage, noindex = false, jsonLd = [] } = Astro.props;
+const {
+  title = meta.title,
+  description = meta.description,
+  path,
+  ogImage,
+  noindex = false,
+  jsonLd = [],
+  markdownHref,
+} = Astro.props;
 const fontPreloads = locale === 'hr' ? [soraLatin, soraLatinExt] : [soraLatin];
 
 // Derive the locale-agnostic path from the current URL when not passed explicitly.
@@ -40,25 +51,7 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGE[locale].src, SITE.url).href;
 const ogImageAlt = OG_IMAGE[locale].alt;
 const htmlLang = locale === 'hr' ? 'hr-HR' : 'en';
 
-const orgJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  '@id': ORG_ID,
-  name: SITE.name,
-  url: SITE.url,
-  sameAs: SITE.profiles,
-  logo: new URL('/android-chrome-512x512.png', SITE.url).href,
-  email: SITE.contactEmail,
-  legalName: LEGAL.companyName,
-  vatID: `HR${LEGAL.oib}`,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Županjska ulica 21',
-    postalCode: '10000',
-    addressLocality: 'Zagreb',
-    addressCountry: 'HR',
-  },
-};
+const orgJsonLd = organizationJsonLd();
 ---
 
 <!doctype html>
@@ -79,6 +72,7 @@ const orgJsonLd = {
         per-locale twin to point at. */}
     {!noindex && locales.map((loc) => <link rel="alternate" hreflang={loc} href={hrefFor(loc)} />)}
     {!noindex && <link rel="alternate" hreflang="x-default" href={hrefFor(defaultLocale)} />}
+    {markdownHref && <link rel="alternate" type="text/markdown" href={new URL(markdownHref, SITE.url).href} />}
 
     {/* Open Graph */}
     <meta property="og:type" content="website" />

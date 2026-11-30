@@ -39,6 +39,7 @@ export const BOOKING_SCHEDULE_URL =
 // alternates emitted by Layout.astro resolve to real URLs.
 export const DEMO_PATH = '/demo';
 export const PRIVACY_PATH = '/privacy-policy';
+export const ABOUT_PATH = '/about';
 
 // Per-locale home page metadata (2026-11 redesign copy: informal „ti”, app words).
 export const META: Record<Locale, { title: string; description: string }> = {

@@ -1,6 +1,7 @@
 // English twin of copy.ts (same exports, same shape — locale.ts checks it). Plain, direct „you”. App words: shipment
 // (nalog), loading / unloading (utovar / istovar), route (ruta), subcontractor (podvozar), brokered (agencijski),
 // driver app. Customer quotes are translations, marked „Translated from Croatian.” under the quotes.
+import { LEGAL } from '../consts';
 import { logos, LOGIN_HREF, EMAIL } from './copy';
 import sokol from '../assets/logos/transporti-sokol.webp';
 import vukelja from '../assets/logos/vukelja-transporti.webp';
@@ -234,6 +235,8 @@ export const ui = {
     demo: 'Book a demo',
     privacy: 'Privacy policy',
     privacyHref: '/en/privacy-policy',
+    about: 'About us',
+    aboutHref: '/en/about',
     rights: 'All rights reserved.',
   },
   legal: {
@@ -320,4 +323,53 @@ export const faq = {
       a: 'Yes. Alongside your own vehicles, you run brokered shipments in the same place: with the subcontractor, their price and your margin.',
     },
   ],
+};
+
+export const about = {
+  metaTitle: 'About us - Cargo Navis',
+  metaDescription:
+    'Cargo Navis d.o.o. from Zagreb builds TMS software for road transport companies: shipments, vehicles, drivers and invoices in one place.',
+  eyebrow: 'About us',
+  title: 'We build software for road transport companies.',
+  intro: `Cargo Navis is TMS (transport management system) software for road carriers and freight forwarders. It is built and run by ${LEGAL.companyName}, a company based in Zagreb, Croatia.`,
+  sections: [
+    {
+      title: 'What we do',
+      paragraphs: [
+        'Cargo Navis puts a transport company’s shipments, vehicles, drivers and invoices in one place. Dispatchers create a shipment from a PDF or email in a minute, see every vehicle’s route on one screen and know which shipments are invoiced, paid or overdue.',
+        'Drivers use a driver app that runs in the browser on any phone, with nothing to install from an app store. They confirm loading and unloading and add a CMR or a photo, and the office sees it on the shipment right away.',
+      ],
+    },
+    {
+      title: 'Who we work with',
+      paragraphs: [
+        `Road transport companies from a few trucks up: carriers with their own fleet, freight forwarders who give brokered shipments to subcontractors, and companies that do both. Customers include ${logos.map((l) => l.alt).join(', ')}.`,
+        `On the platform so far: ${stats.map((s) => `${s.value} ${s.label}`).join(', ')}.`,
+      ],
+    },
+    {
+      title: 'How we work',
+      paragraphs: [
+        'We start with a 30-minute demo where we walk through your typical day. We open your account right away and move your data over from Excel or the software you use now by the next day.',
+        'App data is stored on servers on EU soil. How we handle personal data is described in our privacy policy.',
+      ],
+    },
+  ],
+  company: {
+    title: 'Company details',
+    rows: [
+      { label: 'Company', value: LEGAL.companyName },
+      { label: 'Registered office', value: `${LEGAL.addressLines[0]}, ${LEGAL.addressLines[1]}, Croatia` },
+      { label: 'OIB (Croatian tax number)', value: LEGAL.oib },
+      { label: 'Email', value: EMAIL },
+    ],
+  },
+  links: { demo: 'Book a demo', privacy: 'Privacy policy', home: 'Home' },
+};
+
+export const notFound = {
+  heading: 'Page not found',
+  text: 'The page you are looking for does not exist or has moved. Head back home, or book a demo.',
+  home: 'Back to home',
+  demo: 'Book a demo',
 };
