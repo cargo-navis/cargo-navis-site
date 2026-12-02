@@ -247,6 +247,19 @@ export const ui = {
     about: 'O nama',
     aboutHref: '/about',
     rights: 'Sva prava pridržana.',
+    cookieSettings: 'Postavke kolačića',
+  },
+  // Cookie banner (components/CookieBanner.astro). `moreHref` points at policy 4.6.
+  cookies: {
+    title: 'Naši kolačići',
+    text: 'Koristimo kolačiće za analitiku posjeta, samo uz vaš pristanak.',
+    // Rendered as: text + ' ' + moreBefore + <a>more</a> + moreAfter.
+    moreBefore: 'Više o tome u našoj ',
+    more: 'politici privatnosti',
+    moreAfter: '.',
+    moreHref: '/privacy-policy#kolacici',
+    accept: 'Prihvaćam',
+    decline: 'Odbijam',
   },
   legal: {
     eyebrow: 'Pravno',

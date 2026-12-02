@@ -238,6 +238,19 @@ export const ui = {
     about: 'About us',
     aboutHref: '/en/about',
     rights: 'All rights reserved.',
+    cookieSettings: 'Cookie settings',
+  },
+  // Cookie banner (components/CookieBanner.astro). `moreHref` points at policy 4.6.
+  cookies: {
+    title: 'Our cookies',
+    text: 'We use analytics cookies only with your consent.',
+    // Rendered as: text + ' ' + moreBefore + <a>more</a> + moreAfter.
+    moreBefore: 'You can find out more in our ',
+    more: 'privacy policy',
+    moreAfter: '.',
+    moreHref: '/en/privacy-policy#cookies',
+    accept: 'Accept',
+    decline: 'Decline',
   },
   legal: {
     eyebrow: 'Legal',
