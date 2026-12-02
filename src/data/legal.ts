@@ -36,8 +36,8 @@ export const recipients: Recipient[] = [
     name: 'PostHog Inc. (PostHog EU Cloud)',
     location: { hr: 'Njemačka (EU)', en: 'Germany (EU)' },
     purpose: {
-      hr: 'Analitika posjećenosti web-stranice bez kolačića - pregledane stranice i vrijeme zadržavanja, dubina pomicanja, klikovi na poveznice i gumbe (toplinske karte), brzina učitavanja stranica, izvor posjeta, vrsta uređaja i preglednika te približna lokacija iz IP adrese, bez snimanja sesija.',
-      en: 'Cookieless website visitor analytics - pages viewed and time on page, scroll depth, clicks on links and buttons (heatmaps), page load speed, referral source, device and browser type, and approximate location from the IP address, without session recording.',
+      hr: 'Analitika posjećenosti web-stranice, bez kolačića ili s kolačićima uz vašu privolu - pregledane stranice i vrijeme zadržavanja, dubina pomicanja, klikovi na poveznice i gumbe (toplinske karte), brzina učitavanja stranica, izvor posjeta, vrsta uređaja i preglednika te, uz privolu, približna lokacija iz IP adrese, bez snimanja sesija.',
+      en: 'Website visitor analytics, cookieless or with cookies if you consent - pages viewed and time on page, scroll depth, clicks on links and buttons (heatmaps), page load speed, referral source, device and browser type, and, with consent, approximate location from the IP address, without session recording.',
     },
   },
 

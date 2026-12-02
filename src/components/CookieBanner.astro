@@ -1,0 +1,72 @@
+---
+// Cookie consent card, bottom centre (full width at the bottom on phones). Rendered hidden; Analytics.astro shows it
+// once PostHog has loaded and the visitor has not answered yet, wires the two buttons, and reopens it from the
+// footer's „Postavke kolačića” link ([data-cookie-settings]). Visitors who never answer stay on cookieless analytics.
+// Accept is the primary button, Decline the outline one (Button.astro's variants); same size, no close button.
+// `ph-no-capture`: clicks on the card are not autocaptured.
+import { getCopy } from '../site/locale';
+
+const { ui } = getCopy(Astro.url);
+const c = ui.cookies;
+const button =
+  'inline-flex h-10 flex-1 items-center justify-center rounded-lg border px-4 text-sm font-semibold whitespace-nowrap transition-colors';
+---
+
+<section
+  id="cookie-banner"
+  aria-labelledby="cookie-banner-title"
+  hidden
+  class="ph-no-capture fixed inset-x-3 bottom-3 z-50 rounded-xl border border-border bg-background p-5 text-foreground shadow-lg sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:w-[440px] sm:-translate-x-1/2"
+>
+  <h2 id="cookie-banner-title" class="flex items-center gap-2 text-[18px] leading-tight">
+    <span aria-hidden="true">🍪</span>
+    {c.title}
+  </h2>
+  <p class="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+    {c.text}{' '}{c.moreBefore}<a
+      href={c.moreHref}
+      class="font-medium text-foreground underline underline-offset-2 hover:text-foreground/75">{c.more}</a
+    >{c.moreAfter}
+  </p>
+  <div class="mt-4 flex gap-2.5">
+    <button
+      type="button"
+      data-cookie-accept
+      class:list={[button, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/85']}
+    >
+      {c.accept}
+    </button>
+    <button type="button" data-cookie-decline class:list={[button, 'border-border bg-background hover:bg-muted']}>
+      {c.decline}
+    </button>
+  </div>
+</section>
+
+<style>
+  /* Slides up from below the window each time it is shown (page load, or reopened from the footer): leaving `hidden`
+     restarts the animation. Waits 0.8s on page load so it does not arrive with the page; reopening from the footer
+     clears the delay (Analytics.astro). `transform` stacks with Tailwind's centring, which uses the separate `translate`
+     property.
+     Spring easing: a damped spring (damping ratio 0.7) sampled into linear(), overshooting ~5% before it settles.
+     Browsers without linear() keep the ease-out curve above it. */
+  #cookie-banner:not([hidden]) {
+    animation: cookie-banner-in 0.6s 0.8s both;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timing-function: linear(
+      0, 0.024, 0.086, 0.173, 0.274, 0.38, 0.484, 0.584, 0.675, 0.755, 0.825, 0.883, 0.93, 0.968, 0.996, 1.017,
+      1.031, 1.04, 1.045, 1.046, 1.045, 1.042, 1.038, 1.033, 1.028, 1.023, 1.019, 1.015, 1.011, 1.008, 1.005, 1.003,
+      1.001, 1, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 1
+    );
+  }
+  @keyframes cookie-banner-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(100% + 1.25rem));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cookie-banner:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>
