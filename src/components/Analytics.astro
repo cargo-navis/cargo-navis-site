@@ -11,15 +11,57 @@
 // - `$web_vitals` — LCP, INP, CLS and FCP measured in visitors' browsers.
 // No replay, errors, surveys, flags, experiments, tours or chat.
 //
-// Cookieless: `cookieless_mode: 'always'` stores nothing in the browser (no cookie, no localStorage); PostHog counts
-// visitors from a daily-rotating server-side hash instead, so no consent banner is needed. Needs "Cookieless server
-// hash mode" enabled in the project settings, or PostHog drops these events. Heatmaps on the free plan only collect
-// the pages listed under Heatmap capture URLs in the project settings. Privacy policy 4.1, 4.4–4.6 say so; keep them
-// in sync.
+// Consent: `cookieless_mode: 'on_reject'` with `opt_out_capturing_by_default: true`. Until the visitor accepts in the
+// cookie banner (CookieBanner.astro), PostHog runs cookieless: nothing stored in the browser, visitors counted from a
+// daily-rotating server-side hash, and no IP address, so no location. Visitors who never answer stay that way, so
+// they are still counted. Accept (`opt_in_capturing`) switches to normal tracking: PostHog's cookie and localStorage
+// and GeoIP from the IP address (the Web analytics map and countries). Decline (`opt_out_capturing`) stays
+// cookieless. The answer is kept in localStorage (`__ph_opt_in_out_<key>`) so the banner is not shown again; the
+// footer's „Postavke kolačića” reopens it. Cookieless needs "Cookieless server hash mode" enabled in the project
+// settings, or PostHog drops those events. Heatmaps on the free plan only collect the pages listed under Heatmap
+// capture URLs in the project settings. Privacy policy 4.1, 4.4–4.6 (and data/legal.ts) say so; keep them in sync.
+import CookieBanner from './CookieBanner.astro';
+
+const enabled = Boolean(import.meta.env.PUBLIC_POSTHOG_KEY);
 ---
 
+{enabled && <CookieBanner />}
+
 <script>
+  import type { PostHog } from 'posthog-js/dist/module.slim';
+
   const KEY = import.meta.env.PUBLIC_POSTHOG_KEY;
+
+  function setUpCookieBanner(posthog: PostHog) {
+    const banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+    const show = () => {
+      banner.hidden = false;
+    };
+    const hide = () => {
+      banner.hidden = true;
+    };
+
+    banner.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
+      // No `$opt_in` event: the visitor's pages are what we want, not the click on the banner.
+      posthog.opt_in_capturing({ captureEventName: false });
+      hide();
+    });
+    banner.querySelector('[data-cookie-decline]')?.addEventListener('click', () => {
+      posthog.opt_out_capturing();
+      hide();
+    });
+    // Footer „Postavke kolačića”: reopen the card to change the answer, without the page-load delay.
+    document.querySelectorAll<HTMLElement>('[data-cookie-settings]').forEach((el) =>
+      el.addEventListener('click', () => {
+        banner.style.animationDelay = '0s';
+        show();
+        banner.querySelector<HTMLElement>('[data-cookie-accept]')?.focus();
+      }),
+    );
+
+    if (posthog.get_explicit_consent_status() === 'pending') show();
+  }
 
   if (KEY) {
     // Slim build plus only the analytics extensions (autocapture, heatmaps, web vitals) and the web-vitals library,
@@ -36,7 +78,9 @@
         api_host: '/cn-relay',
         ui_host: 'https://eu.posthog.com',
         defaults: '2025-11-30',
-        cookieless_mode: 'always',
+        // Cookieless until the visitor accepts cookies; "pending" counts as declined (see the header).
+        cookieless_mode: 'on_reject',
+        opt_out_capturing_by_default: true,
         person_profiles: 'identified_only',
         __extensionClasses: {
           autocapture: AnalyticsExtensions.autocapture,
@@ -64,6 +108,7 @@
         disable_conversations: true,
         disable_web_experiments: true,
       });
+      setUpCookieBanner(posthog);
     });
   }
 </script>

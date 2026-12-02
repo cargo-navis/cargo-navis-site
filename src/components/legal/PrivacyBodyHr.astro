@@ -69,13 +69,21 @@ const { demoHref = localizePath(DEMO_PATH, locale) } = Astro.props;
   Također mjerimo kako se stranica koristi: pregledane stranice i vrijeme zadržavanja, koliko se
   daleko pomičete po stranici, klikove na poveznice i gumbe (na koji gumb i gdje na stranici), brzinu
   učitavanja stranice u vašem pregledniku, stranicu ili kampanju s koje ste došli, vrstu uređaja i
-  preglednika te približnu lokaciju (država i grad) utvrđenu iz IP adrese. Iz klikova i pomicanja
-  izrađujemo toplinske karte (heatmaps) pojedinih stranica. Ne bilježimo što upisujete, te podatke
-  ne povezujemo s vama osobno i ne snimamo sesije. Posjeti se
-  broje bez kolačića i bez ikakvih podataka pohranjenih u vašem pregledniku: PostHog na svojim
-  poslužiteljima izračunava sažetak (hash) iz IP adrese i podataka o pregledniku, s ključem koji se
-  mijenja svaki dan, pa se posjeti ne mogu povezati iz dana u dan. Za to koristimo PostHog, s
-  podacima pohranjenima u Europskoj uniji.
+  preglednika. Iz klikova i pomicanja izrađujemo toplinske karte (heatmaps) pojedinih stranica. Ne
+  bilježimo što upisujete, te podatke ne povezujemo s vama osobno i ne snimamo sesije. Za to
+  koristimo PostHog, s podacima pohranjenima u Europskoj uniji.
+</p>
+<p>
+  Dok ne prihvatite kolačiće, posjeti se broje bez kolačića i bez ikakvih podataka pohranjenih u
+  vašem pregledniku: PostHog na svojim poslužiteljima izračunava sažetak (hash) iz IP adrese i
+  podataka o pregledniku, s ključem koji se mijenja svaki dan, pa se posjeti ne mogu povezati iz dana
+  u dan. IP adresa se pritom ne sprema niti se iz nje utvrđuje lokacija. Tako je i ako kolačiće
+  odbijete.
+</p>
+<p>
+  Ako kolačiće prihvatite, PostHog u vašem pregledniku sprema nasumični identifikator (točka 4.6),
+  pa prepoznajemo kada se vratite na stranicu, a iz IP adrese utvrđuje približnu lokaciju (država i
+  grad).
 </p>
 
 <h3>4.2. Dogovaranje demo termina</h3>
@@ -104,8 +112,13 @@ const { demoHref = localizePath(DEMO_PATH, locale) } = Astro.props;
     komunikaciji.
   </li>
   <li>
-    <strong>Analitika posjećenosti (PostHog)</strong> - legitimni interes (čl. 6. st. 1. t. f
-    GDPR-a) da razumijemo kako posjetitelji pronalaze i koriste stranicu te da je poboljšamo.
+    <strong>Analitika posjećenosti bez kolačića (PostHog)</strong> - legitimni interes (čl. 6. st. 1.
+    t. f GDPR-a) da razumijemo kako posjetitelji pronalaze i koriste stranicu te da je poboljšamo.
+  </li>
+  <li>
+    <strong>Analitika posjećenosti s kolačićima i približnom lokacijom (PostHog)</strong> - vaša
+    privola (čl. 6. st. 1. t. a GDPR-a), koju dajete u obavijesti o kolačićima i možete je povući u
+    bilo kojem trenutku.
   </li>
   <li>
     <strong>Učitavanje vanjskog sadržaja (Google Calendar)</strong> - legitimni interes (čl. 6. st. 1.
@@ -135,11 +148,20 @@ const { demoHref = localizePath(DEMO_PATH, locale) } = Astro.props;
   </tbody>
 </table>
 
-<h3>4.6. Kolačići i vanjski sadržaj</h3>
+<h3 id="kolacici">4.6. Kolačići i vanjski sadržaj</h3>
 <p>
-  Web-stranica ne koristi kolačiće za analitiku, oglašavanje ni praćenje posjetitelja i ne postavlja
-  vlastite kolačiće. Analitika posjećenosti (PostHog, točka 4.1) radi bez kolačića i ništa ne
-  pohranjuje u vašem pregledniku.
+  Web-stranica ne koristi kolačiće za oglašavanje. Analitika posjećenosti (PostHog, točka 4.1)
+  koristi kolačiće samo ako ih prihvatite u obavijesti o kolačićima. Tada PostHog postavlja kolačić{' '}
+  <code>ph_&lt;ključ&gt;_posthog</code> i isti zapis u lokalnoj pohrani preglednika, s nasumičnim
+  identifikatorom posjetitelja i podacima o posjetu, koji vrijede do 12 mjeseci. Ako kolačiće
+  odbijete ili ne odgovorite, analitika radi bez kolačića.
+</p>
+<p>
+  Vaš odgovor (prihvaćam ili odbijam) pamtimo u lokalnoj pohrani preglednika
+  (<code>__ph_opt_in_out_&lt;ključ&gt;</code>) kako vas ne bismo ponovno pitali. Taj je zapis nužan
+  za poštivanje vašeg odabira i ne sadrži druge podatke. Odabir možete promijeniti u bilo kojem
+  trenutku putem poveznice „Postavke kolačića” u podnožju stranice, a brisanjem kolačića i lokalne
+  pohrane u pregledniku uklanjate sve spremljene zapise.
 </p>
 <p>
   Na stranici <a href={demoHref}>Dogovori demo</a> ugrađen je Google Calendar. Otvaranjem te stranice

@@ -8,6 +8,8 @@ interface Props {
 const { tone = 'light' } = Astro.props;
 const { footer, nav, ui, EMAIL, DEMO_HREF, LOGIN_HREF } = getCopy(Astro.url);
 const dark = tone === 'dark';
+// „Postavke kolačića” reopens the cookie banner, which only exists when analytics is on (components/Analytics.astro).
+const analytics = Boolean(import.meta.env.PUBLIC_POSTHOG_KEY);
 const muted = dark ? 'text-white/60' : 'text-muted-foreground';
 const link = dark ? 'text-white/80 hover:text-white' : 'text-foreground/75 hover:text-foreground';
 ---
@@ -27,6 +29,13 @@ const link = dark ? 'text-white/80 hover:text-white' : 'text-foreground/75 hover
       <a href={LOGIN_HREF} class={link}>{ui.footer.login}</a>
       <a href={DEMO_HREF} class={link}>{ui.footer.demo}</a>
       <a href={ui.footer.privacyHref} class={link}>{ui.footer.privacy}</a>
+      {
+        analytics && (
+          <button type="button" data-cookie-settings class:list={['cursor-pointer text-left', link]}>
+            {ui.footer.cookieSettings}
+          </button>
+        )
+      }
     </div>
     <div class="flex flex-col gap-2.5 text-[14.5px]">
       <span class:list={['mb-1 text-[13px] font-semibold', muted]}>{ui.footer.contact}</span>
