@@ -1,7 +1,8 @@
 ---
-// Same mark as the app's sidebar / login: logomark on a white tile + „CargoNavis” in Sora.
-import { Image } from 'astro:assets';
-import logomark from '../../assets/logos/logomark.webp';
+// Primary logo: the cube on a white rounded tile + „Cargo Navis” in Sora. Same lockup as the app's sidebar / login.
+// Proportions (brand kit): tile = 2.9× the text's cap height, cube = 58% of the tile, gap ≈ 1× cap height.
+// On light backgrounds the tile gets a 1px border and the text is the logo's dark teal; inverted = white text.
+import Logomark from '../../assets/brand/logomark.svg';
 import { homeHref } from '../locale';
 
 interface Props {
@@ -11,16 +12,16 @@ interface Props {
 const { inverted = false, class: klass } = Astro.props;
 ---
 
-<a href={homeHref(Astro.url)} aria-label="Cargo Navis" class:list={['flex items-center gap-2.5', klass]}>
+<a href={homeHref(Astro.url)} aria-label="Cargo Navis" class:list={['flex items-center gap-3', klass]}>
   <span
     class:list={[
       'flex size-9 shrink-0 items-center justify-center rounded-lg bg-white',
       !inverted && 'border border-border',
     ]}
   >
-    <Image src={logomark} alt="" class="size-6.5 object-contain" />
+    <Logomark aria-hidden="true" class="h-auto w-[58%]" />
   </span>
-  <span class:list={['font-heading text-[17px] font-bold tracking-tight', inverted ? 'text-white' : 'text-foreground']}>
-    CargoNavis
+  <span class:list={['font-heading text-[17px] font-bold tracking-tight', inverted ? 'text-white' : 'text-[#255859]']}>
+    Cargo Navis
   </span>
 </a>

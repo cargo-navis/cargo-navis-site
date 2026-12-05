@@ -3,6 +3,38 @@
 import { isEn } from '../locale';
 
 const hr = {
+  // The demo run shown across the mocks (driver phone, ruta, assign, link-preview images). The English site uses UK
+  // places and an English driver name; keep public/og-image-en.png in step with these.
+  demo: {
+    driver: 'Ivan Horvat',
+    driverInitials: 'IH',
+    loadPlace: 'Rosenheim',
+    loadCompany: 'Bayern Holz GmbH',
+    loadStreet: 'Industriestraße 12',
+    unloadPlace: 'Ljubljana',
+    // The company using the app, its people, vehicles, clients and lanes (Nalozi rows in order).
+    tenant: 'Transporti Horvat',
+    user: 'marija@horvat.hr',
+    userInitials: 'MH',
+    drivers: ['Ivan Horvat', 'Marko Babić', 'Ana Perić', 'Petar Novak'],
+    plates: ['ZG 1234-AB', 'ST 456-CD', 'RI 789-EF', 'VŽ 321-GH'],
+    subcontractor: 'Transporti Kovač',
+    clients: ['Kvarner Logistika d.o.o.', 'Alpe Trade GmbH', 'Drava Agro d.o.o.', 'Sava Steel d.o.o.', 'Adria Foods d.o.o.', 'Panonia Pack d.o.o.'],
+    clientShort: 'Kvarner Logistika',
+    lateClient: 'Mura Trans d.o.o.',
+    retailer: 'Sava Trgovina',
+    lanes: [
+      ['🇭🇷 10000', '🇩🇪 80939'],
+      ['🇦🇹 1100', '🇭🇷 51000'],
+      ['🇭🇷 31000', '🇸🇮 1000'],
+      ['🇭🇷 44000', '🇮🇹 20121'],
+      ['🇭🇷 21000', '🇭🇺 1051'],
+      ['🇭🇷 42000', '🇦🇹 4020'],
+    ] as [string, string][],
+    // #2057: loading place → unloading place
+    runFrom: 'Zagreb',
+    runTo: 'München',
+  },
   nav: {
     pocetna: 'Početna',
     nalozi: 'Nalozi',
@@ -124,6 +156,34 @@ const hr = {
 };
 
 const en: typeof hr = {
+  demo: {
+    driver: 'John Taylor',
+    driverInitials: 'JT',
+    loadPlace: 'Felixstowe',
+    loadCompany: 'Orwell Timber Ltd',
+    loadStreet: 'Dock Road 12',
+    unloadPlace: 'Manchester',
+    tenant: 'Taylor Haulage',
+    user: 'sarah@taylorhaulage.co.uk',
+    userInitials: 'ST',
+    drivers: ['John Taylor', 'Daniel Hughes', 'Emma Clarke', 'Liam Walsh'],
+    plates: ['YK24 HXT', 'MX73 KLD', 'PN23 FRA', 'SF22 TWV'],
+    subcontractor: 'Mersey Haulage',
+    clients: ['Northgate Logistics Ltd', 'Thames Trade Ltd', 'Fenland Farms Ltd', 'Don Valley Steel Ltd', 'Severn Foods Ltd', 'Pennine Pack Ltd'],
+    clientShort: 'Northgate Logistics',
+    lateClient: 'Humber Transport Ltd',
+    retailer: 'Mersey Retail Ltd',
+    lanes: [
+      ['🇬🇧 LS11', '🇬🇧 B6'],
+      ['🇫🇷 59140', '🇬🇧 CT16'],
+      ['🇬🇧 PE13', '🇬🇧 NG2'],
+      ['🇬🇧 S9', '🇮🇪 D12'],
+      ['🇬🇧 BS11', '🇬🇧 CF10'],
+      ['🇬🇧 HD1', '🇬🇧 NE1'],
+    ] as [string, string][],
+    runFrom: 'Leeds',
+    runTo: 'Birmingham',
+  },
   nav: {
     pocetna: 'Home',
     nalozi: 'Shipments',
@@ -166,14 +226,14 @@ const en: typeof hr = {
   invoice: { not: 'Not invoiced', invoiced: 'Invoiced', paid: 'Paid', late: 'Overdue' },
 
   pdf: {
-    file: 'shipment-KL-88412.pdf',
+    file: 'shipment-NL-88412.pdf',
     banner: ['Data from ', '. Fields marked ✦ were filled in by AI, check them before saving.'],
     fields: [
-      { label: 'Client', value: 'Kvarner Logistika d.o.o.' },
+      { label: 'Client', value: 'Northgate Logistics Ltd' },
       { label: 'Price', value: '€1,850' },
-      { label: 'External reference', value: 'KL-88412' },
-      { label: 'Loading', value: '🇭🇷 Zagreb · 10.11.' },
-      { label: 'Unloading', value: '🇩🇪 München · 12.11.' },
+      { label: 'External reference', value: 'NL-88412' },
+      { label: 'Loading', value: '🇬🇧 Leeds · 10.11.' },
+      { label: 'Unloading', value: '🇬🇧 Birmingham · 12.11.' },
       { label: 'Cargo', value: '13.6 LDM · 24,000 kg · 33 plt' },
     ],
     summary: '1 load · 13.6 LDM · €1,850',
@@ -184,11 +244,11 @@ const en: typeof hr = {
   assign: {
     vehicle: 'Vehicle',
     where: (d: string, place: string) => `${d} in: ${place}`,
-    clash: 'Already unloading 10.11. · Wien',
-    notify: 'Notify the driver (Ivan Horvat)',
+    clash: 'Already unloading 10.11. · Bristol',
+    notify: 'Notify the driver (John Taylor)',
     route: 'Route',
     isNew: 'New · #2057',
-    submit: 'Assign ZG 1234-AB',
+    submit: 'Assign YK24 HXT',
   },
 
   ruta: {
@@ -205,7 +265,7 @@ const en: typeof hr = {
 
   phone: {
     date: 'Tuesday, 11.11.',
-    hello: 'Hi, Ivan',
+    hello: 'Hi, John',
     empty: 'No new loadings',
     todayAt: 'today · 14:00',
     confirmedAt: 'Confirmed 14:01',
@@ -216,8 +276,8 @@ const en: typeof hr = {
     toast: ['Loading confirmed', ' · dispatcher notified'],
     tabs: ['Route', 'Documents', 'Profile'],
     now: 'now',
-    notifTitle: 'New loading · Rosenheim',
-    notifBody: 'Today 14:00 · Bayern Holz GmbH · #2058',
+    notifTitle: 'New loading · Felixstowe',
+    notifBody: 'Today 14:00 · Orwell Timber Ltd · #2058',
     office: 'You, at the office',
     notNotified: 'Not notified',
     notify: 'Notify',

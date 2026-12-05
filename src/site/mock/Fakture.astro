@@ -5,10 +5,10 @@ import { appWords } from './words';
 
 const w = appWords(Astro.url);
 const ROWS = [
-  { client: 'Kvarner Logistika', no: '#2057', status: 'nefakturiran' },
-  { client: 'Alpe Trade GmbH', no: '#2056', status: 'fakturiran' },
-  { client: 'Mura Trans d.o.o.', no: '#2031', status: 'kasni' },
-  { client: 'Sava Steel d.o.o.', no: '#2051', status: 'placen' },
+  { client: w.demo.clientShort, no: '#2057', status: 'nefakturiran' },
+  { client: w.demo.clients[1], no: '#2056', status: 'fakturiran' },
+  { client: w.demo.lateClient, no: '#2031', status: 'kasni' },
+  { client: w.demo.clients[3], no: '#2051', status: 'placen' },
 ].map((r, i) => ({ ...r, ...w.fakture.rows[i] }));
 ---
 

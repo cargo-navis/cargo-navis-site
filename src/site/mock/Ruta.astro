@@ -10,6 +10,11 @@ interface Props {
 }
 const { compact = false } = Astro.props;
 const w = appWords(Astro.url);
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((p) => p[0])
+    .join('');
 
 type Stop = {
   kind: 'utovar' | 'istovar';
@@ -23,15 +28,15 @@ type Stop = {
 
 const RUNS: { driver: string; initials: string; tone: 1 | 2; stops: Stop[] }[] = [
   {
-    driver: 'Ivan Horvat',
-    initials: 'IH',
+    driver: w.demo.drivers[0],
+    initials: initials(w.demo.drivers[0]),
     tone: 1,
     stops: [
       {
         kind: 'utovar',
         date: '10.11.',
-        place: 'Zagreb',
-        company: 'Kvarner Logistika',
+        place: w.demo.runFrom,
+        company: w.demo.clientShort,
         cargo: w.ruta.cargo[0],
         state: 'done',
         note: { tone: 'ok', text: w.ruta.confirmedBy },
@@ -39,8 +44,8 @@ const RUNS: { driver: string; initials: string; tone: 1 | 2; stops: Stop[] }[] =
       {
         kind: 'istovar',
         date: w.today,
-        place: 'München',
-        company: 'Alpe Trade GmbH',
+        place: w.demo.runTo,
+        company: w.demo.clients[1],
         cargo: w.ruta.cargo[1],
         state: 'next',
         note: { tone: 'ok', text: w.ruta.notified },
@@ -48,8 +53,8 @@ const RUNS: { driver: string; initials: string; tone: 1 | 2; stops: Stop[] }[] =
       {
         kind: 'utovar',
         date: w.tomorrow,
-        place: 'Rosenheim',
-        company: 'Bayern Holz GmbH',
+        place: w.demo.loadPlace,
+        company: w.demo.loadCompany,
         cargo: w.ruta.cargo[2],
         state: 'planned',
         note: { tone: 'warn', text: w.ruta.notNotified },
@@ -57,15 +62,15 @@ const RUNS: { driver: string; initials: string; tone: 1 | 2; stops: Stop[] }[] =
     ],
   },
   {
-    driver: 'Marko Babić',
-    initials: 'MB',
+    driver: w.demo.drivers[1],
+    initials: initials(w.demo.drivers[1]),
     tone: 2,
     stops: [
       {
         kind: 'istovar',
         date: '14.11.',
-        place: 'Ljubljana',
-        company: 'Sava Trgovina',
+        place: w.demo.unloadPlace,
+        company: w.demo.retailer,
         cargo: w.ruta.cargo[3],
         state: 'planned',
       },
@@ -82,7 +87,7 @@ const AVATAR = { 1: 'bg-driver-1-soft text-driver-1-ink', 2: 'bg-driver-2-soft t
     !compact && (
       <div class="mb-3 flex items-center gap-2">
         <div class="font-heading text-[17px] font-bold tracking-tight">
-          {w.ruta.title} <span class="font-mono font-medium tracking-normal">ZG 1234-AB</span>
+          {w.ruta.title} <span class="font-mono font-medium tracking-normal">{w.demo.plates[0]}</span>
         </div>
         <Badge tone="neutral" look="outline" class="ml-1">
           {w.ruta.type}
