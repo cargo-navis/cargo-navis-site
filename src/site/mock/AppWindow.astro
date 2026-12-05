@@ -41,7 +41,7 @@ const NAV: [string, string, IconName][] = [
             <span class="flex size-7 items-center justify-center rounded-md bg-white">
               <Logomark aria-hidden="true" class="h-auto w-[62%]" />
             </span>
-            <span class="truncate font-heading text-[12.5px] font-bold tracking-tight">Transporti Horvat</span>
+            <span class="truncate font-heading text-[12.5px] font-bold tracking-tight">{w.demo.tenant}</span>
           </div>
           {NAV.map(([key, label, icon]) => (
             <>
@@ -70,9 +70,9 @@ const NAV: [string, string, IconName][] = [
           ))}
           <div class="mt-auto flex items-center gap-2 px-1.5 pt-6 text-foreground/70">
             <span class="flex size-7 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-petrol">
-              MH
+              {w.demo.userInitials}
             </span>
-            <span class="truncate">marija@horvat.hr</span>
+            <span class="truncate">{w.demo.user}</span>
           </div>
         </aside>
       )

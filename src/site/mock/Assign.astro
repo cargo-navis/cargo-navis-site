@@ -7,14 +7,14 @@ import { appWords } from './words';
 const w = appWords(Astro.url);
 
 const OPTIONS = [
-  { reg: 'ZG 1234-AB', driver: 'Ivan Horvat', where: w.assign.where('10.11.', 'Ljubljana'), selected: true },
-  { reg: 'ST 456-CD', driver: 'Marko Babić', where: w.assign.where('10.11.', 'Zagreb') },
-  { reg: 'RI 789-EF', driver: 'Ana Perić', clash: w.assign.clash },
+  { reg: w.demo.plates[0], driver: w.demo.drivers[0], where: w.assign.where('10.11.', w.demo.unloadPlace), selected: true },
+  { reg: w.demo.plates[1], driver: w.demo.drivers[1], where: w.assign.where('10.11.', w.demo.runFrom) },
+  { reg: w.demo.plates[2], driver: w.demo.drivers[2], clash: w.assign.clash },
 ];
 const TIMELINE = [
-  { kind: 'istovar' as const, label: '8.11. · Ljubljana', done: true },
-  { kind: 'utovar' as const, label: '10.11. · Zagreb', isNew: true },
-  { kind: 'istovar' as const, label: '12.11. · München', isNew: true },
+  { kind: 'istovar' as const, label: `8.11. · ${w.demo.unloadPlace}`, done: true },
+  { kind: 'utovar' as const, label: `10.11. · ${w.demo.runFrom}`, isNew: true },
+  { kind: 'istovar' as const, label: `12.11. · ${w.demo.runTo}`, isNew: true },
 ];
 ---
 
@@ -22,7 +22,7 @@ const TIMELINE = [
   <div>
     <div class="mb-1 text-[11.5px] font-medium">{w.assign.vehicle}</div>
     <div class="flex h-9 items-center justify-between rounded-lg border border-petrol px-2.5 ring-3 ring-petrol/15">
-      <span class="font-mono font-medium">ZG 1234-AB</span>
+      <span class="font-mono font-medium">{w.demo.plates[0]}</span>
       <Icon name="chevron" size={14} class="text-muted-foreground" />
     </div>
     <div class="mt-1.5 overflow-hidden rounded-lg border border-border bg-card shadow-lg">
@@ -55,7 +55,7 @@ const TIMELINE = [
   </div>
 
   <div class="min-w-0">
-    <div class="mb-2 text-[11.5px] font-medium">{w.assign.route} <span class="font-mono">ZG 1234-AB</span></div>
+    <div class="mb-2 text-[11.5px] font-medium">{w.assign.route} <span class="font-mono">{w.demo.plates[0]}</span></div>
     <ol class="relative ml-1.5 border-l border-dashed border-neutral-300">
       {
         TIMELINE.map((t) => (

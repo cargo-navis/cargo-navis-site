@@ -40,7 +40,7 @@ const w = appWords(Astro.url);
   }
   {
     id === 'ruta' && (
-      <AppWindow active="prijevozi" crumbs={[w.nav.prijevozi, 'ZG 1234-AB']} bare>
+      <AppWindow active="prijevozi" crumbs={[w.nav.prijevozi, w.demo.plates[0]]} bare>
         <Ruta />
       </AppWindow>
     )
