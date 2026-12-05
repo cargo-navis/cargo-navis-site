@@ -6,9 +6,8 @@
 //   44 % driver taps „Potvrdi utovar”          → „Utovar potvrđen”, toast
 //   53 % dispatcher card: „Potvrdio vozač · 14:02”  … hold, reset at 92–98 %.
 // Base styles are the END state (confirmed), so reduced motion shows the outcome. Plays only while in view.
-import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
-import logomark from '../../assets/logos/logomark.webp';
+import Logomark from '../../assets/brand/logomark.svg';
 import { appWords } from './words';
 
 const w = appWords(Astro.url);
@@ -113,7 +112,7 @@ const w = appWords(Astro.url);
             <div class="relative rounded-2xl bg-white/95 p-3 shadow-[0_12px_30px_-8px_rgb(0_0_0/0.35)] ring-1 ring-black/5 backdrop-blur">
               <div class="flex items-center gap-2 text-[10.5px] text-muted-foreground">
                 <span class="flex size-5 items-center justify-center rounded-md border border-border bg-white">
-                  <Image src={logomark} alt="" class="size-3.5 object-contain" />
+                  <Logomark aria-hidden="true" class="h-auto w-[62%]" />
                 </span>
                 <span class="font-medium tracking-wide uppercase">Cargo Navis</span>
                 <span class="ml-auto">{w.phone.now}</span>

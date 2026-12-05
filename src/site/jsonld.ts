@@ -14,7 +14,7 @@ export const organizationJsonLd = (): Record<string, unknown> => ({
   name: SITE.name,
   url: SITE.url,
   sameAs: SITE.profiles,
-  logo: new URL('/android-chrome-512x512.png', SITE.url).href,
+  logo: new URL('/icon-512.png', SITE.url).href,
   email: SITE.contactEmail,
   legalName: LEGAL.companyName,
   vatID: `HR${LEGAL.oib}`,
