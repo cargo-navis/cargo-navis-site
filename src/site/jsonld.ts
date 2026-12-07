@@ -30,7 +30,7 @@ export const organizationJsonLd = (): Record<string, unknown> => ({
       '@type': 'ContactPoint',
       contactType: 'sales',
       email: SITE.contactEmail,
-      url: new URL(`/en${DEMO_PATH}`, SITE.url).href,
+      url: new URL(DEMO_PATH, SITE.url).href,
       availableLanguage: ['hr', 'en'],
     },
     {
@@ -63,7 +63,7 @@ export const aboutJsonLd = (url: URL): Record<string, unknown>[] => {
 export const homeJsonLd = (url: URL): Record<string, unknown>[] => {
   const locale = siteLocale(url);
   const { faq } = getCopy(url);
-  const home = new URL(locale === 'hr' ? '/' : '/en/', SITE.url).href;
+  const home = new URL(locale === 'hr' ? '/hr/' : '/', SITE.url).href;
   const inLanguage = locale === 'hr' ? 'hr-HR' : 'en';
   return [
     {

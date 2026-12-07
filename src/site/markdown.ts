@@ -1,5 +1,5 @@
-// Markdown twins of pages, for AI agents (acceptmarkdown.com). Served at /index.md, /en/index.md, /about.md,
-// /en/about.md and /404.md by the .md.ts routes in src/pages, and in place of the HTML when a request sends
+// Markdown twins of pages, for AI agents (acceptmarkdown.com). Served at /index.md, /hr/index.md, /about.md,
+// /hr/about.md and /404.md by the .md.ts routes in src/pages, and in place of the HTML when a request sends
 // `Accept: text/markdown` (integrations/vercel-routes.mjs). Built from the same copy the HTML renders, so the two never
 // drift; only the few labels below are Markdown-only.
 import { ABOUT_PATH, DEMO_PATH, PRIVACY_PATH, SITE } from '../consts';
@@ -13,8 +13,6 @@ export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8';
 const copyFor = (locale: Locale): typeof hrCopy => (locale === 'en' ? enCopy : hrCopy);
 const abs = (path: string) => new URL(path, SITE.url).href;
 const link = (label: string, path: string) => `[${label}](${abs(path)})`;
-/** Like localizePath, but the English home is `/en/` (its canonical URL), not `/en`. */
-const pagePath = (path: string, locale: Locale) => (path === '/' && locale === 'en' ? '/en/' : localizePath(path, locale));
 
 const LABELS = {
   hr: {
@@ -60,16 +58,16 @@ const footerLinks = (locale: Locale, page: '/' | typeof ABOUT_PATH) => {
   return [
     `## ${l.more}`,
     '',
-    ...pages.filter(([, path]) => path !== page).map(([label, path]) => `- ${link(label, pagePath(path, locale))}`),
+    ...pages.filter(([, path]) => path !== page).map(([label, path]) => `- ${link(label, localizePath(path, locale))}`),
     `- [${l.login}](${SITE.loginUrl})`,
-    `- ${link(l.other, pagePath(page, locale === 'hr' ? 'en' : 'hr'))}`,
+    `- ${link(l.other, localizePath(page, locale === 'hr' ? 'en' : 'hr'))}`,
     `- ${link('llms.txt', '/llms.txt')}: ${l.llms}`,
     `- ${link('Sitemap', '/sitemap-index.xml')}: ${l.sitemap}`,
     `- ${l.contact}: ${SITE.contactEmail}`,
   ];
 };
 
-/** The home page (/ in Croatian, /en/ in English). */
+/** The home page (/ in English, /hr/ in Croatian). */
 export const homeMarkdown = (locale: Locale): string => {
   const c = copyFor(locale);
   const l = LABELS[locale];
@@ -113,7 +111,7 @@ export const homeMarkdown = (locale: Locale): string => {
   );
 };
 
-/** The about page (/about in Croatian, /en/about in English). */
+/** The about page (/about in English, /hr/about in Croatian). */
 export const aboutMarkdown = (locale: Locale): string => {
   const { about } = copyFor(locale);
   return lines(
@@ -140,9 +138,9 @@ export const notFoundMarkdown = (): string =>
     `${hrCopy.notFound.heading}. ${hrCopy.notFound.text}`,
     '',
     `- ${link('llms.txt', '/llms.txt')}: ${LABELS.en.llms}`,
-    `- ${link(`${LABELS.en.home} (English)`, '/en/')}`,
-    `- ${link(`${LABELS.hr.home} (Hrvatski)`, '/')}`,
-    `- ${link(enCopy.notFound.demo, `/en${DEMO_PATH}`)}`,
+    `- ${link(`${LABELS.en.home} (English)`, '/')}`,
+    `- ${link(`${LABELS.hr.home} (Hrvatski)`, '/hr/')}`,
+    `- ${link(enCopy.notFound.demo, DEMO_PATH)}`,
     `- ${link('Sitemap', '/sitemap-index.xml')}: ${LABELS.en.sitemap}`,
     `- ${LABELS.en.contact}: ${SITE.contactEmail}`,
   );

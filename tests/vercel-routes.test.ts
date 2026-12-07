@@ -1,10 +1,13 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  CRAWLER_UA,
+  CROATIAN_COUNTRIES,
   MARKDOWN_ACCEPT,
   MARKDOWN_CONTENT_TYPE,
   MARKDOWN_PAGES,
   NOT_FOUND_MARKDOWN,
+  OWN_REFERER,
   POSTHOG_PROXY_ROUTES,
   pageSrc,
   patchVercelConfig,
@@ -24,19 +27,26 @@ const adapterConfig = (): VercelConfig => ({
 const files = new Set([
   'index.html',
   'index.md',
-  'en/index.html',
-  'en/index.md',
+  'hr/index.html',
+  'hr/index.md',
   'about/index.html',
   'about.md',
-  'en/about/index.html',
-  'en/about.md',
+  'hr/about/index.html',
+  'hr/about.md',
   'demo/index.html',
+  'hr/demo/index.html',
   'llms.txt',
   '404.html',
   '404.md',
 ]);
 
 const MD = { Accept: 'text/markdown' };
+const CHROME =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const SAFARI_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const GOOGLEBOT =
+  'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const HTML = { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
 
 describe('patchVercelConfig', () => {
@@ -76,10 +86,10 @@ describe('pageSrc', () => {
   it('matches the page with and without the trailing slash, nothing else', () => {
     const home = new RegExp(pageSrc('/'));
     expect(['/', ''].every((p) => home.test(p))).toBe(true);
-    expect(home.test('/en/')).toBe(false);
-    const en = new RegExp(pageSrc('/en/'));
-    expect(['/en', '/en/'].every((p) => en.test(p))).toBe(true);
-    expect(en.test('/en/demo')).toBe(false);
+    expect(home.test('/hr/')).toBe(false);
+    const hr = new RegExp(pageSrc('/hr/'));
+    expect(['/hr', '/hr/'].every((p) => hr.test(p))).toBe(true);
+    expect(hr.test('/hr/demo')).toBe(false);
     const about = new RegExp(pageSrc('/about'));
     expect(['/about', '/about/'].every((p) => about.test(p))).toBe(true);
     expect(about.test('/about.md')).toBe(false);
@@ -125,7 +135,7 @@ describe('routing with the patched config', () => {
         expect(r).toMatchObject({ kind: 'file', file: 'index.html', status: 200 });
         expect(header(r, 'content-type')).toBeUndefined();
         expect(header(r, 'vary')).toBe('Accept');
-        expect(get('/en/', HTML)).toMatchObject({ file: 'en/index.html' });
+        expect(get('/hr/', HTML)).toMatchObject({ file: 'hr/index.html' });
         expect(get('/about', {})).toMatchObject({ file: 'about/index.html' });
       });
 
@@ -134,7 +144,7 @@ describe('routing with the patched config', () => {
         expect(md).toMatchObject({ kind: 'file', file: '404.md', status: 404 });
         expect(header(md, 'content-type')).toBe(MARKDOWN_CONTENT_TYPE);
         expect(header(md, 'vary')).toBe('Accept');
-        expect(get('/en/nope', MD)).toMatchObject({ file: '404.md', status: 404 });
+        expect(get('/hr/nope', MD)).toMatchObject({ file: '404.md', status: 404 });
         expect(get('/__ora-404-probe', HTML)).toMatchObject({ file: '404.html', status: 404 });
       });
 
@@ -153,6 +163,88 @@ describe('routing with the patched config', () => {
         const r = get('/index.md', HTML);
         expect(r).toMatchObject({ file: 'index.md', status: 200 });
         expect(header(r, 'content-type')).toBe(MARKDOWN_CONTENT_TYPE);
+      });
+    });
+  }
+});
+
+describe('header regexes for the country redirect', () => {
+  const matches = (re: string, value: string, anchored: boolean) =>
+    new RegExp(anchored ? `^(?:${re})$` : re).test(value);
+
+  for (const anchored of [true, false]) {
+    it(`recognise this site as the Referer, nothing else (${anchored ? 'anchored' : 'unanchored'})`, () => {
+      for (const ref of [
+        'https://www.cargo-navis.com/',
+        'https://www.cargo-navis.com/hr/demo',
+        'https://cargo-navis.com/',
+        'https://cargo-navis-site-git-x-team.vercel.app/hr/',
+      ]) {
+        expect(matches(OWN_REFERER, ref, anchored), ref).toBe(true);
+      }
+      for (const ref of ['https://www.google.com/', 'https://www.linkedin.com/', 'https://l.facebook.com/l.php?u=x']) {
+        expect(matches(OWN_REFERER, ref, anchored), ref).toBe(false);
+      }
+    });
+
+    it(`recognise crawlers, not browsers (${anchored ? 'anchored' : 'unanchored'})`, () => {
+      for (const ua of [GOOGLEBOT, 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)', 'LinkedInBot/1.0', 'facebookexternalhit/1.1']) {
+        expect(matches(CRAWLER_UA, ua, anchored), ua).toBe(true);
+      }
+      for (const ua of [CHROME, SAFARI_IPHONE]) {
+        expect(matches(CRAWLER_UA, ua, anchored), ua).toBe(false);
+      }
+    });
+  }
+});
+
+describe('redirects with the patched config', () => {
+  const config = patchVercelConfig(adapterConfig());
+
+  for (const anchored of [true, false]) {
+    describe(anchored ? 'anchored has-values' : 'unanchored has-values', () => {
+      const get = (path: string, h: Record<string, string>) => resolve(config, files, path, h, { anchored });
+      const visitor = (country: string, extra: Record<string, string> = {}) => ({
+        ...HTML,
+        'User-Agent': CHROME,
+        'x-vercel-ip-country': country,
+        ...extra,
+      });
+
+      it('sends visitors from HR, BA, RS, ME and XK who arrive from outside to the Croatian home', () => {
+        for (const country of CROATIAN_COUNTRIES) {
+          for (const path of ['/', '']) {
+            const r = get(path, visitor(country));
+            expect(r, `${country} ${path}`).toMatchObject({ kind: 'redirect', status: 302, location: '/hr/' });
+            expect(header(r, 'cache-control')).toBe('private, no-store');
+          }
+          expect(get('/', visitor(country, { Referer: 'https://www.google.com/' })), country).toMatchObject({
+            kind: 'redirect',
+            location: '/hr/',
+          });
+        }
+      });
+
+      it('keeps everyone else, and Slovenia and North Macedonia, on English', () => {
+        for (const country of ['SI', 'MK', 'AT', 'DE', 'US', 'GB']) {
+          expect(get('/', visitor(country)), country).toMatchObject({ kind: 'file', file: 'index.html', status: 200 });
+        }
+        expect(get('/', { ...HTML, 'User-Agent': CHROME })).toMatchObject({ kind: 'file', file: 'index.html' });
+      });
+
+      it('lets a visitor who clicked through to English stay there', () => {
+        for (const ref of ['https://www.cargo-navis.com/hr/', 'https://www.cargo-navis.com/about']) {
+          expect(get('/', visitor('HR', { Referer: ref })), ref).toMatchObject({ kind: 'file', file: 'index.html' });
+        }
+      });
+
+      it('never redirects crawlers, Markdown requests or any page other than the home', () => {
+        expect(get('/', { ...visitor('HR'), 'User-Agent': GOOGLEBOT })).toMatchObject({ kind: 'file', file: 'index.html' });
+        expect(get('/', { ...visitor('HR'), ...MD })).toMatchObject({ kind: 'file', file: 'index.md', status: 200 });
+        for (const path of ['/demo', '/about', '/hr/', '/llms.txt']) {
+          expect(get(path, visitor('HR')).kind, path).toBe('file');
+        }
+        expect(get('/cn-relay/e/', visitor('HR'))).toMatchObject({ kind: 'proxy' });
       });
     });
   }

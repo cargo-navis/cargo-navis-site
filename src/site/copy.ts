@@ -11,11 +11,11 @@ import samec from '../assets/logos/samec-transporti.webp';
 import cavelj from '../assets/logos/auto-cavelj.webp';
 
 // Demo booking page and section anchors on the home page (absolute, so they also work from /demo).
-export const DEMO_HREF: string = '/demo';
+export const DEMO_HREF: string = '/hr/demo';
 export const LOGIN_HREF: string = SITE.loginUrl;
 export const EMAIL: string = SITE.contactEmail;
 
-/** Section ids on the home page, localized so shared URLs read in the page's language (/#klijenti, /en/#customers). */
+/** Section ids on the home page, localized so shared URLs read in the page's language (/hr/#klijenti, /#customers). */
 export const anchors = {
   howItWorks: 'kako-radi',
   features: 'znacajke',
@@ -25,10 +25,10 @@ export const anchors = {
 };
 
 export const nav = [
-  { label: 'Kako radi', href: `/#${anchors.howItWorks}` },
-  { label: 'Značajke', href: `/#${anchors.features}` },
-  { label: 'Klijenti', href: `/#${anchors.customers}` },
-  { label: 'Kontakt', href: `/#${anchors.contact}` },
+  { label: 'Kako radi', href: `/hr/#${anchors.howItWorks}` },
+  { label: 'Značajke', href: `/hr/#${anchors.features}` },
+  { label: 'Klijenti', href: `/hr/#${anchors.customers}` },
+  { label: 'Kontakt', href: `/hr/#${anchors.contact}` },
 ];
 
 export const hero = {
@@ -49,7 +49,7 @@ export type StepId = 'nalog' | 'vozilo' | 'ruta' | 'vozac' | 'faktura';
 /** The daily path, in order: B tells it as a day, C as stops on a route. */
 export const steps: {
   id: StepId;
-  /** URL fragment of the step (localized, e.g. /en/#shipment). */
+  /** URL fragment of the step (localized, e.g. /hr/#nalog). */
   anchor: string;
   time: string;
   kicker: string;
@@ -243,9 +243,9 @@ export const ui = {
     login: 'Prijava',
     demo: 'Dogovori demo',
     privacy: 'Politika privatnosti',
-    privacyHref: '/privacy-policy',
+    privacyHref: '/hr/privacy-policy',
     about: 'O nama',
-    aboutHref: '/about',
+    aboutHref: '/hr/about',
     rights: 'Sva prava pridržana.',
     cookieSettings: 'Postavke kolačića',
   },
@@ -257,7 +257,7 @@ export const ui = {
     moreBefore: 'Više o tome u našoj ',
     more: 'politici privatnosti',
     moreAfter: '.',
-    moreHref: '/privacy-policy#kolacici',
+    moreHref: '/hr/privacy-policy#kolacici',
     accept: 'Prihvaćam',
     decline: 'Odbijam',
   },

@@ -1,4 +1,4 @@
-// Site language from the URL (hr at /, en at /en/ — see i18n/utils). Components read their copy with
+// Site language from the URL (en at /, hr at /hr/ — see i18n/utils). Components read their copy with
 // getCopy(Astro.url); the app mocks pick their strings with isEn(Astro.url).
 import { alternatePath, getLocale, localizePath } from '../i18n/utils';
 import type { Locale } from '../i18n/ui';
@@ -12,7 +12,7 @@ export const siteLocale = (url: URL): Locale => getLocale(url);
 export const isEn = (url: URL) => siteLocale(url) === 'en';
 export const getCopy = (url: URL) => (isEn(url) ? en : hr);
 
-/** The same page in the other language (for the HR · EN switch). */
+/** The same page in the other language (for the EN · HR switch). */
 export const otherLocaleHref = (url: URL) => alternatePath(url, isEn(url) ? 'hr' : 'en');
 
 /** Home of the current language (logo link). */

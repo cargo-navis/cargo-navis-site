@@ -62,8 +62,8 @@ describe('built routing', () => {
 });
 
 describe('built pages', () => {
-  it('has /about and /en/about with over 500 characters of content', () => {
-    for (const file of ['about/index.html', 'en/about/index.html']) {
+  it('has /about and /hr/about with over 500 characters of content', () => {
+    for (const file of ['about/index.html', 'hr/about/index.html']) {
       expect(files.has(file), file).toBe(true);
       expect(mainText(read(file)).length, file).toBeGreaterThan(500);
     }
@@ -72,9 +72,9 @@ describe('built pages', () => {
   it('links the about page from the footer of every page', () => {
     for (const [file, href] of [
       ['index.html', '/about'],
-      ['en/index.html', '/en/about'],
+      ['hr/index.html', '/hr/about'],
       ['demo/index.html', '/about'],
-      ['en/privacy-policy/index.html', '/en/about'],
+      ['hr/privacy-policy/index.html', '/hr/about'],
     ]) {
       expect(read(file), file).toContain(`href="${href}"`);
     }
@@ -88,7 +88,7 @@ describe('built pages', () => {
   });
 
   it('emits Organization JSON-LD with contactPoint and address on every page', () => {
-    for (const file of ['index.html', 'en/about/index.html', 'privacy-policy/index.html', '404.html']) {
+    for (const file of ['index.html', 'hr/about/index.html', 'privacy-policy/index.html', '404.html']) {
       const org = jsonLd(read(file)).find((o) => o['@type'] === 'Organization');
       expect(org?.contactPoint?.[0]).toMatchObject({ '@type': 'ContactPoint', email: 'info@cargo-navis.com' });
       expect(org?.address?.['@type']).toBe('PostalAddress');
@@ -98,7 +98,51 @@ describe('built pages', () => {
   it('lists the about pages in the sitemap but not the Markdown files', () => {
     const sitemap = read('sitemap-0.xml');
     expect(sitemap).toContain('<loc>https://www.cargo-navis.com/about</loc>');
-    expect(sitemap).toContain('<loc>https://www.cargo-navis.com/en/about</loc>');
+    expect(sitemap).toContain('<loc>https://www.cargo-navis.com/hr/about</loc>');
+    expect(sitemap).not.toContain('/en/');
     expect(sitemap).not.toContain('.md<');
+  });
+
+  it('serves English at / and Croatian at /hr/, with matching lang, canonical and hreflang', () => {
+    const SITE = 'https://www.cargo-navis.com';
+    for (const [file, lang, canonical, en, hr] of [
+      ['index.html', 'en', `${SITE}/`, `${SITE}/`, `${SITE}/hr/`],
+      ['hr/index.html', 'hr-HR', `${SITE}/hr/`, `${SITE}/`, `${SITE}/hr/`],
+      ['demo/index.html', 'en', `${SITE}/demo`, `${SITE}/demo`, `${SITE}/hr/demo`],
+      ['hr/demo/index.html', 'hr-HR', `${SITE}/hr/demo`, `${SITE}/demo`, `${SITE}/hr/demo`],
+    ]) {
+      const html = read(file);
+      expect(html, file).toContain(`<html lang="${lang}">`);
+      expect(html, file).toContain(`<link rel="canonical" href="${canonical}">`);
+      expect(html, file).toContain(`<link rel="alternate" hreflang="en" href="${en}">`);
+      for (const code of ['hr', 'bs', 'sr']) {
+        expect(html, file).toContain(`<link rel="alternate" hreflang="${code}" href="${hr}">`);
+      }
+      expect(html, file).toContain(`<link rel="alternate" hreflang="x-default" href="${en}">`);
+    }
+    expect(files.has('en/index.html')).toBe(false);
+  });
+
+  it('gives every sitemap URL the en, hr, bs, sr and x-default alternates', () => {
+    const sitemap = read('sitemap-0.xml');
+    for (const lang of ['en', 'hr', 'bs', 'sr', 'x-default']) {
+      expect(sitemap).toContain(`hreflang="${lang}"`);
+    }
+    expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://www.cargo-navis.com/"/>');
+    expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="bs" href="https://www.cargo-navis.com/hr/"/>');
+  });
+});
+
+describe('built redirects', () => {
+  const HR_VISITOR = { ...BROWSER, 'x-vercel-ip-country': 'HR', 'User-Agent': 'Mozilla/5.0 Chrome/131.0 Safari/537.36' };
+
+  it('redirects HR visitors from / to /hr/, and nothing else', () => {
+    expect(resolve(config, files, '/en/demo', BROWSER)).toMatchObject({ file: '404.html', status: 404 });
+    expect(resolve(config, files, '/', HR_VISITOR)).toMatchObject({ kind: 'redirect', status: 302, location: '/hr/' });
+    expect(resolve(config, files, '/', { ...HR_VISITOR, Referer: 'https://www.cargo-navis.com/hr/' })).toMatchObject({
+      kind: 'file',
+      file: 'index.html',
+    });
+    expect(resolve(config, files, '/hr/', HR_VISITOR)).toMatchObject({ kind: 'file', file: 'hr/index.html' });
   });
 });

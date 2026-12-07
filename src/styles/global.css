@@ -247,10 +247,10 @@
   }
 }
 
-/* 404: one static page carries both languages; show only the one that matches the URL. Croatian is the default so a
+/* 404: one static page carries both languages; show only the one that matches the URL. English is the default so a
    no-JS visitor still gets a full page. */
-html[data-page-lang="en"] [data-404-lang="hr"],
-html:not([data-page-lang="en"]) [data-404-lang="en"] {
+html[data-page-lang="hr"] [data-404-lang="en"],
+html:not([data-page-lang="hr"]) [data-404-lang="hr"] {
   display: none;
 }
 

@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { SITE, META, OG_IMAGE } from '../consts';
 import { organizationJsonLd } from '../site/jsonld';
 import { getLocale, stripLocale } from '../i18n/utils';
-import { defaultLocale, locales } from '../i18n/ui';
+import { HR_HREFLANG_ALIASES, defaultLocale, locales } from '../i18n/ui';
 import Analytics from '../components/Analytics.astro';
 // Heading font (Sora 700) for the LCP <h1>: preloaded so it does not wait for the CSS to be parsed. Same files the
 // @fontsource CSS in global.css references, so Vite emits one hashed copy. latin-ext carries č ć š ž đ.
@@ -71,6 +71,7 @@ const orgJsonLd = organizationJsonLd();
     {/* hreflang alternates — skipped on noindex pages (e.g. 404), which have no
         per-locale twin to point at. */}
     {!noindex && locales.map((loc) => <link rel="alternate" hreflang={loc} href={hrefFor(loc)} />)}
+    {!noindex && HR_HREFLANG_ALIASES.map((code) => <link rel="alternate" hreflang={code} href={hrefFor('hr')} />)}
     {!noindex && <link rel="alternate" hreflang="x-default" href={hrefFor(defaultLocale)} />}
     {markdownHref && <link rel="alternate" type="text/markdown" href={new URL(markdownHref, SITE.url).href} />}
 

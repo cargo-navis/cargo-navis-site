@@ -1,10 +1,10 @@
 // Markdown twins, llms.txt and structured data: the machine-readable side of the site.
 import { describe, expect, it } from 'vitest';
 import { GET as llmsTxt } from '../src/pages/llms.txt';
-import { GET as homeHr } from '../src/pages/index.md';
-import { GET as homeEn } from '../src/pages/en/index.md';
-import { GET as aboutHr } from '../src/pages/about.md';
-import { GET as aboutEn } from '../src/pages/en/about.md';
+import { GET as homeEn } from '../src/pages/index.md';
+import { GET as homeHr } from '../src/pages/hr/index.md';
+import { GET as aboutEn } from '../src/pages/about.md';
+import { GET as aboutHr } from '../src/pages/hr/about.md';
 import { GET as notFound } from '../src/pages/404.md';
 import { aboutMarkdown, homeMarkdown, MARKDOWN_CONTENT_TYPE, notFoundMarkdown } from '../src/site/markdown';
 import { aboutJsonLd, organizationJsonLd } from '../src/site/jsonld';
@@ -18,10 +18,10 @@ const links = (md: string) => [...md.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(
 
 describe('Markdown endpoints', () => {
   for (const [name, get, body] of [
-    ['/index.md', homeHr, homeMarkdown('hr')],
-    ['/en/index.md', homeEn, homeMarkdown('en')],
-    ['/about.md', aboutHr, aboutMarkdown('hr')],
-    ['/en/about.md', aboutEn, aboutMarkdown('en')],
+    ['/index.md', homeEn, homeMarkdown('en')],
+    ['/hr/index.md', homeHr, homeMarkdown('hr')],
+    ['/about.md', aboutEn, aboutMarkdown('en')],
+    ['/hr/about.md', aboutHr, aboutMarkdown('hr')],
     ['/404.md', notFound, notFoundMarkdown()],
   ] as const) {
     it(`${name} answers text/markdown with its Markdown`, async () => {
@@ -49,10 +49,10 @@ describe('home page Markdown', () => {
 
     it(`${locale}: links to the demo, the other language and llms.txt, all absolute`, () => {
       const l = links(md);
-      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '' : '/en'}/demo`);
-      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '/en/' : '/'}`);
+      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '/hr' : ''}/demo`);
+      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '/' : '/hr/'}`);
       expect(l).toContain(`${SITE.url}/llms.txt`);
-      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '' : '/en'}/about`);
+      expect(l).toContain(`${SITE.url}${locale === 'hr' ? '/hr' : ''}/about`);
       expect(md).not.toMatch(/\]\(\//);
     });
 
@@ -80,8 +80,8 @@ describe('about page', () => {
       expect(md).toContain(LEGAL.oib);
       expect(md).toContain('Županjska ulica 21, 10000 Zagreb');
       expect(md).toContain(SITE.contactEmail);
-      expect(links(md)).not.toContain(`${SITE.url}${locale === 'hr' ? '' : '/en'}/about`);
-      expect(links(md)).toContain(`${SITE.url}${locale === 'hr' ? '/en' : ''}/about`);
+      expect(links(md)).not.toContain(`${SITE.url}${locale === 'hr' ? '/hr' : ''}/about`);
+      expect(links(md)).toContain(`${SITE.url}${locale === 'hr' ? '' : '/hr'}/about`);
     });
   }
 
@@ -98,7 +98,7 @@ describe('404 Markdown', () => {
     expect(md).toContain('# 404: Page not found');
     expect(md).toContain(hr.notFound.text);
     expect(links(md)).toEqual(
-      expect.arrayContaining([`${SITE.url}/llms.txt`, `${SITE.url}/sitemap-index.xml`, `${SITE.url}/en/`, `${SITE.url}/`]),
+      expect.arrayContaining([`${SITE.url}/llms.txt`, `${SITE.url}/sitemap-index.xml`, `${SITE.url}/hr/`, `${SITE.url}/`]),
     );
   });
 });
@@ -122,16 +122,18 @@ describe('llms.txt', () => {
     expect(when).toBeLessThan(text.indexOf('## Key facts'));
     const section = text.slice(when, text.indexOf('\n## ', how + 1));
     expect(section).toContain('not the right fit');
-    expect(section).toContain(`${SITE.url}/en/demo`);
+    expect(section).toContain(`${SITE.url}/demo`);
+    expect(section).not.toContain(`${SITE.url}/en/`);
     expect(section).toContain(SITE.contactEmail);
     expect(section).toContain('Accept: text/markdown');
-    expect(section).toContain(`${SITE.url}/en/about`);
+    expect(section).toContain(`${SITE.url}/about`);
   });
 
   it('lists the about pages', async () => {
     const text = await body();
-    expect(text).toContain(`(${SITE.url}/en/about)`);
     expect(text).toContain(`(${SITE.url}/about)`);
+    expect(text).toContain(`(${SITE.url}/hr/about)`);
+    expect(text).not.toContain(`${SITE.url}/en/`);
   });
 });
 
@@ -153,10 +155,11 @@ describe('Organization JSON-LD', () => {
   });
 
   it('AboutPage points at the organization', () => {
-    const [page] = aboutJsonLd(new URL(`${SITE.url}/en/about`)) as Record<string, any>[];
+    const [page] = aboutJsonLd(new URL(`${SITE.url}/hr/about`)) as Record<string, any>[];
     expect(page['@type']).toBe('AboutPage');
-    expect(page.url).toBe(`${SITE.url}/en/about`);
+    expect(page.url).toBe(`${SITE.url}/hr/about`);
+    expect(page.inLanguage).toBe('hr-HR');
     expect(page.mainEntity).toEqual({ '@id': ORG_ID });
-    expect(aboutJsonLd(new URL(`${SITE.url}/about`))[0].url).toBe(`${SITE.url}/about`);
+    expect(aboutJsonLd(new URL(`${SITE.url}/about`))[0]).toMatchObject({ url: `${SITE.url}/about`, inLanguage: 'en' });
   });
 });
