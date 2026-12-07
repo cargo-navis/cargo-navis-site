@@ -1,5 +1,5 @@
 ---
-// Top navigation. `tone="dark"` sits on a petrol hero (white text), `light` on the page background. The HR · EN switch
+// Top navigation. `tone="dark"` sits on a petrol hero (white text), `light` on the page background. The EN · HR switch
 // links to the same page in the other language (A2 and the demo page exist in both). Below lg the section links,
 // Log in and the language switch move into a disclosure menu (the ☰ button); the demo button stays in the bar.
 import Logo from '../ui/Logo.astro';
@@ -37,9 +37,9 @@ const enHref = locale === 'en' ? Astro.url.pathname : other;
     </nav>
     <div class="ml-auto flex items-center gap-2">
       <span class="mr-2 flex items-center gap-1.5 text-[13px] font-semibold max-lg:hidden">
-        <a href={hrHref} class={langClass(locale === 'hr')} hreflang="hr" aria-current={locale === 'hr' ? 'page' : undefined}>HR</a>
-        <span class={dark ? 'text-white/30' : 'text-border'}>·</span>
         <a href={enHref} class={langClass(locale === 'en')} hreflang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+        <span class={dark ? 'text-white/30' : 'text-border'}>·</span>
+        <a href={hrHref} class={langClass(locale === 'hr')} hreflang="hr" aria-current={locale === 'hr' ? 'page' : undefined}>HR</a>
       </span>
       <Button href={LOGIN_HREF} variant={dark ? 'inverse-outline' : 'ghost'} size="md" target="_blank" class="max-lg:hidden">
         {hero.secondary}
@@ -86,9 +86,9 @@ const enHref = locale === 'en' ? Astro.url.pathname : other;
       </a>
     </nav>
     <div class:list={['mt-3 flex items-center gap-2 border-t pt-4 text-[14px] font-semibold', dark ? 'border-white/15' : 'border-border']}>
-      <a href={hrHref} class={langClass(locale === 'hr')} hreflang="hr" aria-current={locale === 'hr' ? 'page' : undefined}>HR</a>
-      <span class={dark ? 'text-white/30' : 'text-border'}>·</span>
       <a href={enHref} class={langClass(locale === 'en')} hreflang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+      <span class={dark ? 'text-white/30' : 'text-border'}>·</span>
+      <a href={hrHref} class={langClass(locale === 'hr')} hreflang="hr" aria-current={locale === 'hr' ? 'page' : undefined}>HR</a>
     </div>
   </div>
 </header>

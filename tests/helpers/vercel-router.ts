@@ -4,7 +4,9 @@
 // integrations/vercel-routes.mjs adds do what they should; production still needs the curl checks in the PR.
 //
 // `has` header values are regular expressions. Vercel does not document whether they are anchored, so `anchored`
-// lets a test run both readings.
+// lets a test run both readings. `missing` is modelled as in Next.js (where has/missing come from): the route applies
+// when no `missing` condition matches, and an absent header never matches. A route with a 3xx status and a Location
+// header is a redirect: it ends routing there.
 
 type Has = { type: string; key?: string; value?: string };
 type Route = {
@@ -15,6 +17,7 @@ type Route = {
   continue?: boolean;
   headers?: Record<string, string>;
   has?: Has[];
+  missing?: Has[];
 };
 export type VercelConfig = {
   version: number;
@@ -24,16 +27,20 @@ export type VercelConfig = {
 
 export type Resolved =
   | { kind: 'file'; file: string; status: number; headers: Record<string, string> }
-  | { kind: 'proxy'; url: string; headers: Record<string, string> };
+  | { kind: 'proxy'; url: string; headers: Record<string, string> }
+  | { kind: 'redirect'; status: number; location: string; headers: Record<string, string> };
 
-const hasMatches = (has: Has[] | undefined, headers: Record<string, string>, anchored: boolean) =>
-  (has ?? []).every((h) => {
-    if (h.type !== 'header' || !h.key) return false;
-    const value = headers[h.key.toLowerCase()];
-    if (value === undefined) return false;
-    if (h.value === undefined) return true;
-    return new RegExp(anchored ? `^(?:${h.value})$` : h.value).test(value);
-  });
+const conditionMatches = (h: Has, headers: Record<string, string>, anchored: boolean) => {
+  if (h.type !== 'header' || !h.key) return false;
+  const value = headers[h.key.toLowerCase()];
+  if (value === undefined) return false;
+  if (h.value === undefined) return true;
+  return new RegExp(anchored ? `^(?:${h.value})$` : h.value).test(value);
+};
+
+const conditionsMatch = (r: Route, headers: Record<string, string>, anchored: boolean) =>
+  (r.has ?? []).every((h) => conditionMatches(h, headers, anchored)) &&
+  !(r.missing ?? []).some((h) => conditionMatches(h, headers, anchored));
 
 /** Static file for a path, as Vercel serves it: exact file, else the directory's index.html. */
 const lookup = (files: Set<string>, path: string) => {
@@ -58,15 +65,22 @@ export const resolve = (
   const headers: Record<string, string> = {};
   let current = path;
   let status = 200;
+  let location: string | undefined;
 
   const run = (routes: Route[]) => {
     for (const r of routes) {
       if (!r.src) continue;
       const m = new RegExp(r.src).exec(current);
-      if (!m || !hasMatches(r.has, req, anchored)) continue;
+      if (!m || !conditionsMatch(r, req, anchored)) continue;
       Object.assign(headers, r.headers);
       if (r.status) status = r.status;
-      if (r.dest) current = r.dest.replace(/\$(\d+)/g, (_, i) => m[Number(i)] ?? '');
+      const fill = (s: string) => s.replace(/\$(\d+)/g, (_, i) => m[Number(i)] ?? '');
+      const to = Object.entries(r.headers ?? {}).find(([k]) => k.toLowerCase() === 'location')?.[1];
+      if (r.status && r.status >= 300 && r.status < 400 && to !== undefined) {
+        location = fill(to);
+        return true;
+      }
+      if (r.dest) current = fill(r.dest);
       if (!r.continue) return true;
     }
     return false;
@@ -80,6 +94,7 @@ export const resolve = (
   };
 
   run(main);
+  if (location !== undefined) return { kind: 'redirect', status, location, headers };
   if (/^https?:\/\//.test(current)) return { kind: 'proxy', url: current, headers };
   const hit = lookup(files, current);
   if (hit) return { kind: 'file', file: hit, status, headers: withType(hit) };

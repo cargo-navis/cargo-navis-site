@@ -8,21 +8,21 @@ import { DEMO_PATH } from '../consts';
 import * as hr from '../site/copy';
 import * as en from '../site/copy.en';
 
-// A single static 404.html is served for every unmatched path, including the /en/ tree, so the page ships both
-// languages and reveals the one matching the URL (see the inline script below). Croatian shows when JS is unavailable.
-// Nav and footer render in Croatian (the page has no locale in its own URL).
+// A single static 404.html is served for every unmatched path, including the /hr/ tree, so the page ships both
+// languages and reveals the one matching the URL (see the inline script below). English shows when JS is unavailable.
+// Nav and footer render in English (the page has no locale in its own URL).
 const copy = [
-  { lang: 'hr', ...hr.notFound },
   { lang: 'en', ...en.notFound },
+  { lang: 'hr', ...hr.notFound },
 ];
 ---
 
-<Layout path="/404" noindex title="404 - Cargo Navis" description="Stranica nije pronađena / Page not found.">
+<Layout path="/404" noindex title="404 - Cargo Navis" description="Page not found / Stranica nije pronađena.">
   {/* Runs before the copy below is parsed, so only one language ever paints. */}
   <script is:inline>
-    if (location.pathname === '/en' || location.pathname.indexOf('/en/') === 0) {
-      document.documentElement.dataset.pageLang = 'en';
-      document.documentElement.lang = 'en';
+    if (location.pathname === '/hr' || location.pathname.indexOf('/hr/') === 0) {
+      document.documentElement.dataset.pageLang = 'hr';
+      document.documentElement.lang = 'hr-HR';
     }
   </script>
 
@@ -42,10 +42,10 @@ const copy = [
             <h1 class="text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] leading-[1.15]">{c.heading}</h1>
             <p class="mx-auto mt-4 max-w-[520px] text-[17px] text-white/80">{c.text}</p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">
-              <Button href={c.lang === 'hr' ? '/' : '/en/'} variant="inverse">
+              <Button href={c.lang === 'hr' ? '/hr/' : '/'} variant="inverse">
                 {c.home}
               </Button>
-              <Button href={c.lang === 'hr' ? DEMO_PATH : `/en${DEMO_PATH}`} variant="inverse-outline">
+              <Button href={c.lang === 'hr' ? `/hr${DEMO_PATH}` : DEMO_PATH} variant="inverse-outline">
                 {c.demo}
               </Button>
             </div>

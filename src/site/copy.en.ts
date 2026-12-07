@@ -9,7 +9,7 @@ import animago from '../assets/logos/animago.webp';
 import type { StepId } from './copy';
 
 export { logos, LOGIN_HREF, EMAIL };
-export const DEMO_HREF: string = '/en/demo';
+export const DEMO_HREF: string = '/demo';
 
 export const anchors = {
   howItWorks: 'how-it-works',
@@ -20,10 +20,10 @@ export const anchors = {
 };
 
 export const nav = [
-  { label: 'How it works', href: `/en/#${anchors.howItWorks}` },
-  { label: 'Features', href: `/en/#${anchors.features}` },
-  { label: 'Customers', href: `/en/#${anchors.customers}` },
-  { label: 'Contact', href: `/en/#${anchors.contact}` },
+  { label: 'How it works', href: `/#${anchors.howItWorks}` },
+  { label: 'Features', href: `/#${anchors.features}` },
+  { label: 'Customers', href: `/#${anchors.customers}` },
+  { label: 'Contact', href: `/#${anchors.contact}` },
 ];
 
 export const hero = {
@@ -41,7 +41,7 @@ export const hero = {
 
 export const steps: {
   id: StepId;
-  /** URL fragment of the step (localized, e.g. /en/#shipment). */
+  /** URL fragment of the step (localized, e.g. /#shipment). */
   anchor: string;
   time: string;
   kicker: string;
@@ -234,9 +234,9 @@ export const ui = {
     login: 'Log in',
     demo: 'Book a demo',
     privacy: 'Privacy policy',
-    privacyHref: '/en/privacy-policy',
+    privacyHref: '/privacy-policy',
     about: 'About us',
-    aboutHref: '/en/about',
+    aboutHref: '/about',
     rights: 'All rights reserved.',
     cookieSettings: 'Cookie settings',
   },
@@ -248,7 +248,7 @@ export const ui = {
     moreBefore: 'You can find out more in our ',
     more: 'privacy policy',
     moreAfter: '.',
-    moreHref: '/en/privacy-policy#cookies',
+    moreHref: '/privacy-policy#cookies',
     accept: 'Accept',
     decline: 'Decline',
   },
