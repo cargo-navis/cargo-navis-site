@@ -6,10 +6,10 @@ import { appWords } from './words';
 
 const w = appWords(Astro.url);
 const ROWS = [
-  { icon: 'truck', who: 'ZG 1234-AB', tone: 'warning', mono: true },
-  { icon: 'user', who: 'Ivan Horvat', tone: 'danger', mono: false },
-  { icon: 'truck', who: 'ST 456-CD', tone: 'warning', mono: true },
-  { icon: 'user', who: 'Ana Perić', tone: 'success', mono: false },
+  { icon: 'truck', who: w.demo.plates[0], tone: 'warning', mono: true },
+  { icon: 'user', who: w.demo.drivers[0], tone: 'danger', mono: false },
+  { icon: 'truck', who: w.demo.plates[1], tone: 'warning', mono: true },
+  { icon: 'user', who: w.demo.drivers[2], tone: 'success', mono: false },
 ] as const;
 ---
 
