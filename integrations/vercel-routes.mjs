@@ -7,7 +7,10 @@
 // 2. Markdown content negotiation (acceptmarkdown.com): a request with `Accept: text/markdown` for a page in
 //    MARKDOWN_PAGES gets that page's Markdown twin (built by src/pages/**/*.md.ts) instead of the HTML, and an unknown
 //    path gets 404.md with status 404. Those URLs answer with `Vary: Accept` either way, so caches keep the two apart.
-//    Browsers never send text/markdown, so they keep getting HTML.
+//    Browsers never send text/markdown, so they keep getting HTML. Fetched directly (/about.md, linked from llms.txt
+//    and each page's <link rel="alternate" type="text/markdown">), a Markdown file answers with a
+//    `Link: <https://www.cargo-navis.com/about>; rel="canonical"` header: Markdown has no <head> for a canonical tag,
+//    so the header tells Google the HTML page is the one to index. Agents read the body and ignore it.
 // 3. Language by country: a visitor from HR, BA, RS, ME or XK who lands on the English home `/` from outside the site
 //    is sent to the Croatian home `/hr/` (302). Arriving from outside = no Referer, or one from another site. A click
 //    inside the site (the EN switch, the logo on an English page) sends this site as the Referer, so a visitor who chose
@@ -75,6 +78,17 @@ export const markdownPageRoutes = () =>
     { src: pageSrc(path), has: acceptsMarkdown, dest: `/${file}`, headers: { 'Content-Type': MARKDOWN_CONTENT_TYPE } },
   ]);
 
+/**
+ * @param {string} site Origin of the canonical URLs (astro.config.mjs `site`), e.g. https://www.cargo-navis.com
+ * @returns {Route[]} A `Link: rel="canonical"` header on each Markdown file, pointing to its HTML page.
+ */
+export const markdownCanonicalRoutes = (site) =>
+  MARKDOWN_PAGES.map(({ path, file }) => ({
+    src: `^/${escapeRegex(file)}$`,
+    headers: { Link: `<${new URL(path, site).href}>; rel="canonical"` },
+    continue: true,
+  }));
+
 /** @returns {Route[]} Routes for misses (after the filesystem, before the HTML 404 catch-all). */
 export const markdownNotFoundRoutes = () => [
   { src: '^/.*$', headers: { Vary: 'Accept' }, continue: true },
@@ -90,8 +104,9 @@ export const markdownNotFoundRoutes = () => [
 /**
  * Adds the routes above to the adapter's config and returns it (mutated in place).
  * @param {VercelConfig} config
+ * @param {{ site?: string }} [options] Without `site`, the Markdown files get no canonical header.
  */
-export const patchVercelConfig = (config) => {
+export const patchVercelConfig = (config, { site } = {}) => {
   // Main phase, before the filesystem handler, so the 404 catch-all after it never sees /cn-relay, a Markdown
   // request for `/` is rewritten before index.html would be served, and the country redirect runs before it too.
   const fs = config.routes.findIndex((r) => r.handle === 'filesystem');
@@ -100,6 +115,7 @@ export const patchVercelConfig = (config) => {
     0,
     ...POSTHOG_PROXY_ROUTES,
     ...markdownPageRoutes(),
+    ...(site ? markdownCanonicalRoutes(site) : []),
     ...countryRoutes(),
   );
 
@@ -117,10 +133,17 @@ export const patchVercelConfig = (config) => {
   return config;
 };
 
+/** `site` from astro.config.mjs, read when the config is resolved, used when the build is done. */
+/** @type {string | undefined} */
+let site;
+
 /** @type {import('astro').AstroIntegration} */
 export const vercelRoutes = {
   name: 'vercel-routes',
   hooks: {
+    'astro:config:done': ({ config }) => {
+      site = config.site;
+    },
     'astro:build:done': async ({ logger }) => {
       const file = new URL('../.vercel/output/config.json', import.meta.url);
       let config;
@@ -130,8 +153,9 @@ export const vercelRoutes = {
         logger.warn('No .vercel/output/config.json; PostHog proxy, Markdown and redirect routes not added.');
         return;
       }
-      await writeFile(file, JSON.stringify(patchVercelConfig(config), null, '\t'));
-      logger.info('Added PostHog proxy (/cn-relay), Markdown negotiation and country redirect routes.');
+      if (!site) logger.warn('No `site` in astro.config.mjs; Markdown files get no canonical header.');
+      await writeFile(file, JSON.stringify(patchVercelConfig(config, { site }), null, '\t'));
+      logger.info('Added PostHog proxy (/cn-relay), Markdown negotiation, Markdown canonicals and country redirect routes.');
     },
   },
 };

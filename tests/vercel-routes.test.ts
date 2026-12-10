@@ -9,6 +9,7 @@ import {
   NOT_FOUND_MARKDOWN,
   OWN_REFERER,
   POSTHOG_PROXY_ROUTES,
+  markdownCanonicalRoutes,
   pageSrc,
   patchVercelConfig,
 } from '../integrations/vercel-routes.mjs';
@@ -40,6 +41,7 @@ const files = new Set([
   '404.md',
 ]);
 
+const SITE = 'https://www.cargo-navis.com';
 const MD = { Accept: 'text/markdown' };
 const CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -50,7 +52,7 @@ const GOOGLEBOT =
 const HTML = { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
 
 describe('patchVercelConfig', () => {
-  const config = patchVercelConfig(adapterConfig());
+  const config = patchVercelConfig(adapterConfig(), { site: SITE });
   const fs = config.routes.findIndex((r) => r.handle === 'filesystem');
 
   it('keeps the PostHog proxy before the filesystem handler', () => {
@@ -74,6 +76,12 @@ describe('patchVercelConfig', () => {
     for (const file of [...MARKDOWN_PAGES.map((p) => p.file), NOT_FOUND_MARKDOWN]) {
       expect(existsSync(new URL(`../src/pages/${file}.ts`, import.meta.url)), file).toBe(true);
     }
+  });
+
+  it('adds no canonical header without a site', () => {
+    const bare = patchVercelConfig(adapterConfig());
+    expect(bare.routes.some((r) => r.headers?.Link)).toBe(false);
+    expect(markdownCanonicalRoutes(SITE)).toHaveLength(MARKDOWN_PAGES.length);
   });
 
   it('adds the routes only once per call and does not need a filesystem handler', () => {
@@ -113,7 +121,7 @@ describe('Accept matching', () => {
 });
 
 describe('routing with the patched config', () => {
-  const config = patchVercelConfig(adapterConfig());
+  const config = patchVercelConfig(adapterConfig(), { site: SITE });
 
   for (const anchored of [true, false]) {
     describe(anchored ? 'anchored has-values' : 'unanchored has-values', () => {
@@ -164,6 +172,34 @@ describe('routing with the patched config', () => {
         expect(r).toMatchObject({ file: 'index.md', status: 200 });
         expect(header(r, 'content-type')).toBe(MARKDOWN_CONTENT_TYPE);
       });
+
+      it('points each Markdown file to its HTML page as the canonical', () => {
+        const expected = {
+          '/index.md': 'https://www.cargo-navis.com/',
+          '/hr/index.md': 'https://www.cargo-navis.com/hr/',
+          '/about.md': 'https://www.cargo-navis.com/about',
+          '/hr/about.md': 'https://www.cargo-navis.com/hr/about',
+        };
+        expect(Object.keys(expected).sort()).toEqual(MARKDOWN_PAGES.map((p) => `/${p.file}`).sort());
+        for (const [path, canonical] of Object.entries(expected)) {
+          const r = get(path, HTML);
+          expect(r, path).toMatchObject({ kind: 'file', file: path.slice(1), status: 200 });
+          expect(header(r, 'link'), path).toBe(`<${canonical}>; rel="canonical"`);
+        }
+      });
+
+      it('adds no canonical header to HTML pages, negotiated Markdown or the 404', () => {
+        for (const [path, h] of [
+          ['/', HTML],
+          ['/about', HTML],
+          ['/', MD],
+          ['/about', MD],
+          ['/__ora-404-probe', MD],
+          ['/llms.txt', HTML],
+        ] as const) {
+          expect(header(get(path, h), 'link'), `${path} ${h.Accept}`).toBeUndefined();
+        }
+      });
     });
   }
 });
@@ -199,7 +235,7 @@ describe('header regexes for the country redirect', () => {
 });
 
 describe('redirects with the patched config', () => {
-  const config = patchVercelConfig(adapterConfig());
+  const config = patchVercelConfig(adapterConfig(), { site: SITE });
 
   for (const anchored of [true, false]) {
     describe(anchored ? 'anchored has-values' : 'unanchored has-values', () => {
