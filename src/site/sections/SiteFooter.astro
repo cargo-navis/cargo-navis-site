@@ -1,6 +1,8 @@
 ---
 import Logo from '../ui/Logo.astro';
+import Icon from '../ui/Icon.astro';
 import { getCopy } from '../locale';
+import { SITE } from '../../consts';
 
 interface Props {
   tone?: 'light' | 'dark';
@@ -12,6 +14,10 @@ const dark = tone === 'dark';
 const analytics = Boolean(import.meta.env.PUBLIC_POSTHOG_KEY);
 const muted = dark ? 'text-white/60' : 'text-muted-foreground';
 const link = dark ? 'text-white/80 hover:text-white' : 'text-foreground/75 hover:text-foreground';
+// The same company profiles as the structured data (`sameAs`) and llms.txt.
+const PROFILES = SITE.profiles.map((href) => ({ href, label: href.includes('linkedin') ? 'LinkedIn' : 'Facebook' }));
+// Profile links take the address colour above them and darken (lighten on dark) on hover.
+const profileLink = dark ? 'text-white/60 hover:text-white' : 'text-muted-foreground hover:text-foreground';
 ---
 
 <footer class:list={['pt-16 pb-24', dark ? 'bg-teal-950 text-white' : 'border-t border-border']}>
@@ -42,6 +48,19 @@ const link = dark ? 'text-white/80 hover:text-white' : 'text-foreground/75 hover
       <a href={ui.footer.aboutHref} class={link}>{ui.footer.about}</a>
       <a href={`mailto:${EMAIL}`} class={link}>{EMAIL}</a>
       <span class={muted}>{footer.address.map((l) => <>{l}<br /></>)}</span>
+      <div class="flex flex-wrap items-center gap-x-2">
+        {
+          PROFILES.map((p, i) => (
+            <>
+              {i > 0 && <span class={muted} aria-hidden="true">•</span>}
+              <a href={p.href} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-0.5 transition-colors', profileLink]}>
+                {p.label}
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+            </>
+          ))
+        }
+      </div>
     </div>
   </div>
   <div class:list={['mx-auto mt-12 max-w-[1200px] px-6 text-[13px]', muted]}>
